@@ -46,6 +46,15 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
 .ib .icw{width:38px;height:38px}.badge .icw{width:28px;height:28px}.menu .icw{width:36px;height:36px}
 #titleHat .icw{width:min(42vw,180px);height:min(42vw,180px)}#titleHat .i8{width:100%;height:100%;animation:bob 2s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.3))}
 .credit a{color:var(--gold1)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{background:#fff8e6;border:2px solid var(--rim);border-radius:6px;padding:4px 2px;text-align:center;display:grid;font-size:11px;color:#6b4526}
+.day b{font-weight:400;font-family:"Special Elite",monospace;font-size:12px;color:#3b2210}
+.day.got{background:#bff0b0}.day.now{background:linear-gradient(var(--gold1),var(--gold2));box-shadow:0 0 0 2px var(--gold1)}
+.qbar{height:10px;background:#3a2312;border:2px solid var(--rim);border-radius:6px;overflow:hidden;margin:4px 0}
+.qbar i{display:block;height:100%;background:linear-gradient(#5dee5a,#1d9e2a)}
+.spawn{position:absolute;bottom:22%;z-index:3;width:64px;height:64px;min-height:0;padding:0;border:0;background:none;-webkit-text-stroke:0;animation:spawnbob 1s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px #fff6a0)}
+.spawn[hidden]{display:none}.spawn svg{width:100%;height:100%}
+@keyframes spawnbob{to{transform:translateY(-12px) rotate(8deg)}}
 </style>
 </head>
 <body>
@@ -125,8 +134,9 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
   <div class="ehp"><i id="ehpb"></i><span class="o" id="ehp"></span></div>
   <div class="tag o" id="bossTag" hidden></div>
   <div class="tgts" id="tgts"></div>
-  <div class="tags"><div class="tag o boost" id="boostTag" hidden></div><div class="tag o kt" id="ktTag" hidden>KEVIN TOKEN</div></div>
+  <div class="tags"><div class="tag o boost" id="boostTag" hidden></div><div class="tag o kt" id="ktTag" hidden>PIRATE TOKEN</div></div>
  </div>
+ <button class="spawn" id="spawn" hidden aria-label="Grab the fruit"></button>
  <div class="flash" id="flash"></div>
  <div class="ann o" id="ann" hidden></div><div class="timer o" id="timer" hidden></div>
  <div class="toast o" id="toast"></div>

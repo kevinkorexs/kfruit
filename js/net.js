@@ -1,7 +1,6 @@
 (() => {
 const CFG = window.KF_CONFIG || {};
 const DOMAIN = "kfruit.game";
-const BOTS = [["SeaDog",420],["SaltyPete",310],["CapnBarnacle",1250],["CoralKid",95],["DeckhandDan",640],["StormRider",2010]];
 const DEF_GLOBAL = {ann:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"1.0",text:"Worlds, bosses that fight back, 42 fruits, 100 rarities and levels up to 3000!"}};
 const clean = n => String(n || "").trim().toLowerCase();
 const validName = n => /^[a-z0-9_]{3,16}$/.test(n);
@@ -15,7 +14,7 @@ function FireNet() {
   const auth = firebase.auth(), db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
   let offset = 0;
   db.ref(".info/serverTimeOffset").on("value", s => offset = s.val() || 0);
-  const N = { online: true, me: null, bots: BOTS, ev: events(), serverNow: () => Date.now() + offset };
+  const N = { online: true, me: null, ev: events(), serverNow: () => Date.now() + offset };
   N.isStaff = () => !!N.me && (N.me.role === "admin" || N.me.role === "owner");
   db.ref("global").on("value", s => N.ev.global.emit(withGlobal(s.val())));
 
@@ -117,7 +116,7 @@ function LocalNet() {
     });
   }
   const put = () => { try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) {} };
-  const N = { online: false, me: { uid: "local", name: "you", role: null }, bots: BOTS, ev: events(), serverNow: () => Date.now() };
+  const N = { online: false, me: { uid: "local", name: "you", role: null }, ev: events(), serverNow: () => Date.now() };
   N.isStaff = () => N.me.role === "admin" || N.me.role === "owner";
   const pubG = () => N.ev.global.emit(withGlobal(D.global));
   N.restore = async () => { setTimeout(pubG); return N.me; };
