@@ -27,6 +27,7 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
 .tg.lock{opacity:.55}
 .enemy.big{height:118%}
 .lg{display:grid;gap:8px;width:min(100%,320px)}
+.lg[hidden],#who[hidden]{display:none}
 .lg input{background:#fff8e6;color:#3b2210;font-size:18px}
 .small{font-size:13px}
 .linkb{min-height:32px;padding:0 8px;background:none;border:0;color:var(--gold1);text-decoration:underline;-webkit-text-stroke:0;font-size:15px}
@@ -38,6 +39,12 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
 @media(min-width:900px){.fight{height:min(52%,360px)}.hud{padding-bottom:14px}.banner .n{font-size:36px}.tg{min-height:48px;font-size:14px}.tg small{font-size:12px}.win{width:min(100%,640px)}}
 .keys{font-size:12px;color:#d9c2a0;opacity:.8}
 @media(max-width:899px){.keys{display:none}}
+.icw{display:grid;place-items:center;width:100%;height:100%}
+.icw .gi{display:none}.icw.fb .gi{display:block}.icw.fb .i8{display:none}
+.i8{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(42,20,6,.6));pointer-events:none}
+.ib .icw{width:38px;height:38px}.badge .icw{width:28px;height:28px}.menu .icw{width:36px;height:36px}
+#titleHat .icw{width:min(42vw,180px);height:min(42vw,180px)}#titleHat .i8{width:100%;height:100%;animation:bob 2s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.3))}
+.credit a{color:var(--gold1)}
 </style>
 </head>
 <body>
@@ -209,7 +216,7 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
 </style>
 <div class="title" id="title"><span id="titleHat"></span><div class="logo o">K<span>Fruit</span></div><p class="sub o">Tap. Loot. Sail. Become the strongest pirate.</p><form id="loginBox" class="lg" hidden><input id="lgName" placeholder="Username" autocomplete="username" maxlength="16" aria-label="Username"><input id="lgPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-digit PIN" autocomplete="current-password" aria-label="PIN"><p class="sub small">New username = new account. Don't forget your PIN!</p><button hidden>Go</button></form>
 <p class="sub" id="who" hidden>Signed in as <b id="whoName"></b> · <button type="button" class="linkb" id="switchBtn">Switch account</button></p>
-<button class="b2 start" id="startBtn">PLAY</button><p class="msg" id="loginMsg2" aria-live="polite"></p><p class="sub">Made by kevltn · TikTok: kevltn · v<span id="verT"></span></p></div>
+<button class="b2 start" id="startBtn">PLAY</button><p class="msg" id="loginMsg2" aria-live="polite"></p><p class="sub">v<span id="verT"></span></p><p class="sub small credit"><a href="https://icons8.com" target="_blank" rel="noopener">Icons by Icons8</a></p></div>
 <div class="title banned" id="banned" hidden><div class="logo o" style="font-size:56px">BANNED</div><p class="sub o">An admin banned this account.</p></div>
 <div class="veil" id="veil" hidden>
  <div class="win" role="dialog" aria-modal="true" aria-labelledby="wt">

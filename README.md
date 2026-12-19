@@ -1,6 +1,6 @@
 # KFruit
 
-A pirate fruit clicker game. Made by kevltn · TikTok: kevltn
+A pirate fruit clicker game.
 
 ## Files
 
@@ -25,8 +25,8 @@ A pirate fruit clicker game. Made by kevltn · TikTok: kevltn
 
 ## Owner
 
-The account named `kevltn` (set in `js/config.js` and in `database.rules.json`) becomes the owner the first
-time it logs in. Make that account yourself before anyone else can take the name.
+The accounts named `kevltn` and `yuna` (set in `js/config.js` and in `database.rules.json`) become owners
+the first time they log in. Make both accounts right away, before anyone else can take those names.
 
 ## Offline test mode
 

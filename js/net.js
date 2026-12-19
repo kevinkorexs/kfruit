@@ -22,7 +22,7 @@ function FireNet() {
   async function attach(user) {
     const name = (user.email || "").split("@")[0];
     N.me = { uid: user.uid, name, role: null };
-    if (name === clean(CFG.ownerUsername)) {
+    if ((CFG.ownerUsernames || []).map(clean).includes(name)) {
       const r = await db.ref("roles/" + user.uid).get();
       if (r.val() !== "owner") await db.ref("roles/" + user.uid).set("owner");
     }
