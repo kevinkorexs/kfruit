@@ -32,6 +32,12 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
 .linkb{min-height:32px;padding:0 8px;background:none;border:0;color:var(--gold1);text-decoration:underline;-webkit-text-stroke:0;font-size:15px}
 .title .msg{color:#ff9a8a}
 .banned{z-index:40;background:linear-gradient(#5a0d0d,#1a0505)}
+.fight{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(100%,700px)}
+.banner{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(calc(100% - 20px),760px)}
+.isle{width:min(92%,640px)!important}
+@media(min-width:900px){.fight{height:min(52%,360px)}.hud{padding-bottom:14px}.banner .n{font-size:36px}.tg{min-height:48px;font-size:14px}.tg small{font-size:12px}.win{width:min(100%,640px)}}
+.keys{font-size:12px;color:#d9c2a0;opacity:.8}
+@media(max-width:899px){.keys{display:none}}
 </style>
 </head>
 <body>
@@ -102,7 +108,7 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
  <div class="waves" style="top:53%"></div><div class="waves" style="top:63%;animation-duration:9s"></div>
  <svg class="ship" style="top:calc(53% - 42px)" viewBox="0 0 70 50"><path d="M5 38 H65 L58 48 H12Z" fill="#1a1410"/><rect x="33" y="4" width="3" height="34" fill="#1a1410"/><path d="M36 6 L56 20 L36 30Z M33 8 L14 22 L33 32Z" fill="#2a221c"/></svg>
  <div class="isle" id="isleShape"></div>
- <svg class="palm" id="palm" style="left:6%;bottom:calc(9% + 40px)" viewBox="0 0 90 140"><path d="M44 140 Q38 90 50 40" stroke="#120a04" stroke-width="12" fill="none"/><path d="M44 140 Q38 90 50 40" stroke="#8a5a2a" stroke-width="7" fill="none"/><g fill="#3fae3f" stroke="#120a04" stroke-width="3"><path d="M50 40 Q20 20 2 42 Q26 30 50 44Z"/><path d="M50 40 Q82 18 90 44 Q70 30 50 44Z"/><path d="M50 40 Q40 6 14 6 Q38 16 48 42Z"/><path d="M50 40 Q66 4 86 12 Q62 18 52 42Z"/></g><circle cx="46" cy="46" r="5" fill="#6b3d10" stroke="#120a04" stroke-width="2"/><circle cx="54" cy="47" r="5" fill="#6b3d10" stroke="#120a04" stroke-width="2"/></svg>
+ <svg class="palm" id="palm" style="left:calc(50% - min(44%,310px));bottom:calc(9% + 40px)" viewBox="0 0 90 140"><path d="M44 140 Q38 90 50 40" stroke="#120a04" stroke-width="12" fill="none"/><path d="M44 140 Q38 90 50 40" stroke="#8a5a2a" stroke-width="7" fill="none"/><g fill="#3fae3f" stroke="#120a04" stroke-width="3"><path d="M50 40 Q20 20 2 42 Q26 30 50 44Z"/><path d="M50 40 Q82 18 90 44 Q70 30 50 44Z"/><path d="M50 40 Q40 6 14 6 Q38 16 48 42Z"/><path d="M50 40 Q66 4 86 12 Q62 18 52 42Z"/></g><circle cx="46" cy="46" r="5" fill="#6b3d10" stroke="#120a04" stroke-width="2"/><circle cx="54" cy="47" r="5" fill="#6b3d10" stroke="#120a04" stroke-width="2"/></svg>
  <div class="fight"><div class="pl" id="pl"><div class="bob"><div class="ch" id="plsvg"></div></div></div><button class="enemy" id="enemy" aria-label="Hit the enemy"><div class="bob"><div class="ch" id="ensvg"></div></div></button></div>
  <svg class="slash" id="slash" viewBox="0 0 100 100"><path d="M10 80 Q40 10 92 18 Q50 30 18 84Z" fill="currentColor" stroke="#fff" stroke-width="2"/></svg>
  <div class="banner">
@@ -162,6 +168,7 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
   <button class="menu ib" data-open="stats" aria-label="Stats and log"><span data-ic="menu|#fff4d6"></span></button>
  </div>
  <div class="hot" id="hot"></div>
+ <div class="keys">Space = attack · 2 = fruit ability · 3-9 = swap fruit · Esc = close</div>
 </div>
 </div>
 

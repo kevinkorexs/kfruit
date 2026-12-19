@@ -225,7 +225,9 @@ const en=$("enemy");
 en.addEventListener("pointerdown",e=>{e.preventDefault();const r=$("arena").getBoundingClientRect();tap(e.clientX-r.left-15,e.clientY-r.top-40)});
 en.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap()}});
 $("close").onclick=closeWin;$("veil").addEventListener("click",e=>{if(e.target===$("veil"))closeWin()});
-addEventListener("keydown",e=>{if(e.key==="Escape")closeWin()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeWin();return}
+ if(!playing||openWin||e.repeat&&e.key!==" "||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||""))return;
+ if(e.key===" "){e.preventDefault();tap();const en2=$("enemy");}else if(e.key==="2"){const a=$("abil");if(a)a.click()}else if(/^[3-9]$/.test(e.key)){const b=document.querySelectorAll("#hot .slot")[+e.key-1];if(b&&b.dataset.fr)b.click()}});
 function useAbility(){const f=S.fruit&&fruitOf(S.fruit);if(!f||S.cdUntil>now())return;S.cdUntil=now()+f.cd*1000;
  if(f.k==="burst")hit(clickDmg()*f.v,null,null,true);else if(f.k==="pct")hit(maxHp()*(isBoss()?.1:f.v)/armor(),null,null,true);
  else eff={mult:f.v,auto:f.auto||0,until:now()+f.dur*1000};toast(f.ab+"!");save();draw()}
