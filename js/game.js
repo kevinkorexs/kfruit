@@ -106,7 +106,7 @@ const DAILY_GEMS=[2,3,4,5,6,8,15];
 const nextStreak=()=>S.daily.last===yesterday()?Math.min(7,S.daily.streak+1):1;
 const dailyMoney=d=>Math.round(100*Math.pow(S.lvl,1.5)*d);
 const maxIsle=()=>{let m=0;ISL.forEach(t=>{if(canGo(t.i))m=t.i});return m};
-const shopTier=i=>Math.min(TOP-1,Math.round(i*6.5)), shopPrice=(i,k)=>S.kt?0:Math.round((k==="armor"?200:240)*Math.pow(ISL[i].lv,1.6)), chestPrice=k=>S.kt?0:Math.max(1500,3*shopPrice(maxIsle(),k));
+const shopTier=i=>Math.min(TOP-1,Math.round(i*6.5)), shopPrice=(i,k)=>S.kt?0:i===0?(k==="armor"?60:80):Math.round((k==="armor"?200:240)*Math.pow(ISL[i].lv,1.6)), chestPrice=k=>S.kt?0:Math.max(1500,3*shopPrice(maxIsle(),k));
 let shopTab="fruits";
 function give(type,val,amt){if(type==="seeds"){S.seeds+=amt;return `$${fmt(amt)}`}if(type==="fruit"){S.fruits.push(val);return fruitOf(val).n}const g=mk(type,+val);return `${RN[g.tier]} ${g.name}`}
 
@@ -119,7 +119,7 @@ function guy(o){const O="#1a0d05",skin=o.skin||"#f2c79a",coat=o.coat||"#b3261e",
  else if(o.hat==="crown")hat=`<path d="M54 52 L56 24 L67 38 L80 18 L93 38 L104 24 L106 52Z" fill="#ffd84a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><circle cx="80" cy="42" r="5" fill="#3ad8ff" stroke="${O}" stroke-width="2"/>`;
  const face=o.skull?`<rect x="82" y="60" width="11" height="13" rx="3" fill="${O}"/><rect x="97" y="60" width="11" height="13" rx="3" fill="${O}"/>${o.rage?`<rect x="85" y="64" width="5" height="5" fill="#ff3030"/><rect x="100" y="64" width="5" height="5" fill="#ff3030"/>`:""}<path d="M94 76 l3 5 l3 -5Z" fill="${O}"/><path d="M82 86 H106 M86 83 V90 M92 83 V90 M98 83 V90 M104 83 V90" stroke="${O}" stroke-width="2.5"/>`
   :`<rect x="83" y="62" width="8" height="10" fill="${eye}"/><rect x="85" y="63" width="3" height="3" fill="#fff"/>${o.patch?`<rect x="95" y="60" width="13" height="13" rx="3" fill="${O}"/><path d="M60 54 L108 64" stroke="${O}" stroke-width="3"/>`:`<rect x="97" y="62" width="8" height="10" fill="${eye}"/><rect x="99" y="63" width="3" height="3" fill="#fff"/>`}<rect x="${o.angry?81:82}" y="${o.angry?55:57}" width="12" height="3.5" fill="${O}" transform="rotate(${o.angry?12:-4} 87 57)"/>${o.patch?"":`<rect x="95" y="57" width="12" height="3.5" fill="${O}" transform="rotate(${o.angry?-12:4} 101 57)"/>`}${o.beard?`<path d="M60 76 Q62 104 84 106 Q106 104 108 76 Q96 88 84 86 Q70 88 60 76Z" fill="${o.beard}" stroke="${O}" stroke-width="3"/>`:`<path d="M86 84 q8 ${o.angry?-4:6} 16 0" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/>`}<circle cx="103" cy="78" r="4" fill="#ff8a8a" opacity=".5"/>`;
- const weapon=o.trident?`<path d="M126 128 L150 40" stroke="${O}" stroke-width="9"/><path d="M126 128 L150 40" stroke="#ffd84a" stroke-width="5"/><path d="M136 46 L146 26 L150 40 L156 22 L158 44 L168 30 L160 52Z" fill="#ffd84a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
+ const weapon=o.fists?`<circle cx="126" cy="122" r="11" fill="${skin}" stroke="${O}" stroke-width="3.5"/><path d="M120 116 h10 M120 121 h11 M121 126 h9" stroke="${O}" stroke-width="1.6"/>`:o.trident?`<path d="M126 128 L150 40" stroke="${O}" stroke-width="9"/><path d="M126 128 L150 40" stroke="#ffd84a" stroke-width="5"/><path d="M136 46 L146 26 L150 40 L156 22 L158 44 L168 30 L160 52Z" fill="#ffd84a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
   :`<path d="M124 124 L152 62" stroke="${O}" stroke-width="12" stroke-linecap="round"/><path d="M124 124 L152 62" stroke="${blade}" stroke-width="7" stroke-linecap="round"/><path d="M128 116 L150 70" stroke="#fff" stroke-width="2" opacity=".7"/><rect x="112" y="116" width="26" height="7" rx="3" fill="#ffd84a" stroke="${O}" stroke-width="3" transform="rotate(25 125 120)"/>`;
  return `<ellipse cx="80" cy="194" rx="46" ry="7" fill="rgba(0,0,0,.3)"/>${o.aura?`<ellipse class="aura" cx="80" cy="190" rx="54" ry="12" fill="${o.aura}" opacity=".55" style="transform-box:fill-box;transform-origin:center"/>`:""}
  ${limb("M58 106 Q44 126 50 148",coat,13)}<circle cx="50" cy="150" r="7" fill="${skin}" stroke="${O}" stroke-width="3"/>
@@ -140,7 +140,7 @@ function kraken(rage){const O="#1a0d05",c="#7a3ab8",c2="#a86ae0";let t="";for(le
  <ellipse cx="58" cy="88" rx="16" ry="19" fill="#fff6c0" stroke="${O}" stroke-width="4"/><ellipse cx="102" cy="88" rx="16" ry="19" fill="#fff6c0" stroke="${O}" stroke-width="4"/><rect x="${rage?51:53}" y="80" width="10" height="${rage?8:18}" rx="3" fill="${rage?"#ff2020":O}"/><rect x="${rage?95:97}" y="80" width="10" height="${rage?8:18}" rx="3" fill="${rage?"#ff2020":O}"/>
  <path d="M38 66 L74 76 M122 66 L86 76" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M64 116 Q80 126 96 116" stroke="${O}" stroke-width="4" fill="none"/>`}
 const svgWrap=(inner,flip)=>`<svg viewBox="0 0 160 200">${flip?`<g transform="translate(160 0) scale(-1 1)">${inner}</g>`:inner}</svg>`;
-function playerSvg(){const sw=byId(S.sword),ar=byId(S.armor),f=S.fruit&&fruitOf(S.fruit);return svgWrap(guy({hat:"tri",coat:"#b3261e",blade:sw?RC[sw.tier]:"#dfe6ea",armor:ar?RC[ar.tier]:null,aura:f?f.col:null}),false)}
+function playerSvg(){const sw=byId(S.sword),ar=byId(S.armor),f=S.fruit&&fruitOf(S.fruit);return svgWrap(guy({hat:"tri",coat:"#b3261e",blade:sw?RC[sw.tier]:"#dfe6ea",fists:!sw,armor:ar?RC[ar.tier]:null,aura:f?f.col:null}),false)}
 function enemySvg(){const t=isl(),b=isBoss(),r=enraged(),h=b?t.h:(t.h+120)%360;
  if(b&&t.i===9)return svgWrap(kraken(r),false);
  let o;
@@ -326,7 +326,7 @@ setInterval(()=>{if(!playing){draw();return}const t=now(),h=ench("haste")+effAut
  draw()},100);
 const SAVE_VER=2;
 function load(d){if(d&&(d.v!==SAVE_VER||(G.reset&&d.resetSeen!==G.reset)))d=null;S=Object.assign(fresh(),d&&d.seeds!==undefined?d:{});S.v=SAVE_VER;if(G.reset)S.resetSeen=G.reset;if(!ISL[S.isle])S.isle=0;if(!(S.tgt>=0&&S.tgt<=3))S.tgt=0;S.prog=S.prog||{};if(!S.boost)S.boost={money:0,dmg:0};for(const k of["elv","adm","players","role","codes","wave"])delete S[k];S.lvl=Math.min(MAXL,S.lvl);S.fruits=(S.fruits||[]).filter(fruitOf);if(S.fruit&&!fruitOf(S.fruit))S.fruit=null;S.used=S.used||[];S.sp=Object.assign({str:0,vit:0,fru:0,luck:0},S.sp||{});S.mast=S.mast||{};S.daily=S.daily||{last:"",streak:0};S.quests=S.quests||[];S.qn=S.qn||0;fillQuests();S.gear=S.gear||[];
- if(!S.gear.length){const g=mk("sword",0,"Rusty Cutlass");S.sword=g.id}if(isBoss()&&!bossOpen())S.tgt=0;if(!S.hp||S.hp>maxHp())S.hp=maxHp();if(!(S.php>0))S.php=maxP()}
+ if(isBoss()&&!bossOpen())S.tgt=0;if(!S.hp||S.hp>maxHp())S.hp=maxHp();if(!(S.php>0))S.php=maxP()}
 const _openW=openW;openW=k=>{_openW(k);if(k==="admin")refreshAdmin();if(k==="leader")refreshBoard()};
 let pendingGifts=[],banned=false;
 NET.ev.global.on(g=>{const prev=G.sound,prevReset=G.reset;G=g;if(started&&g.reset&&g.reset!==prevReset&&S.resetSeen!==g.reset){load(null);lastKey="";closeWin();paintWorld();drawHot();draw();save();toast("THE SEAS WERE RESET!");log("An owner reset everyone. Fresh start!")}if(g.sound&&g.sound.at&&(!prev||prev.at!==g.sound.at)&&snow()-g.sound.at<8000&&started)sfx(g.sound.k);$("verT").textContent=G.update.ver;if(openWin==="admin"&&!(document.activeElement&&document.activeElement.closest("#wb form")))renderWin()});
