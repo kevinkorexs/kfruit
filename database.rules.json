@@ -1,0 +1,75 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "global": {
+      ".read": true,
+      ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'admin')"
+    },
+
+    "players": {
+      ".read": true,
+      ".indexOn": ["lvl"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !root.child('bans').child($uid).exists()",
+        ".validate": "newData.hasChildren(['name', 'lvl']) && newData.child('name').val() === auth.token.email.replace('@kfruit.game', '') && newData.child('lvl').isNumber() && newData.child('lvl').val() >= 1 && newData.child('lvl').val() <= 3000"
+      }
+    },
+
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !root.child('bans').child($uid).exists()"
+      }
+    },
+
+    "pins": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'owner'",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !data.exists()"
+      }
+    },
+
+    "roles": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'owner' || (root.child('roles').child(auth.uid).val() === 'admin' && data.val() !== 'owner' && newData.val() !== 'owner' && $uid !== auth.uid) || ($uid === auth.uid && auth.token.email === 'kevltn@kfruit.game'))",
+        ".validate": "newData.val() === 'admin' || newData.val() === 'owner'"
+      }
+    },
+
+    "bans": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && $uid !== auth.uid && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'admin') && root.child('roles').child($uid).val() !== 'owner'"
+      }
+    },
+
+    "codes": {
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'admin')",
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'admin') || (data.exists() && newData.exists() && !root.child('redeemed').child(auth.uid).child($code).exists() && newData.child('left').val() === data.child('left').val() - 1 && newData.child('type').val() === data.child('type').val() && newData.child('val').val() === data.child('val').val() && newData.child('amt').val() === data.child('amt').val() && newData.child('label').val() === data.child('label').val()))"
+      }
+    },
+
+    "redeemed": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$code": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()"
+        }
+      }
+    },
+
+    "gifts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$gift": {
+          ".write": "auth != null && ((!data.exists() && newData.exists() && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'admin')) || (auth.uid === $uid && !newData.exists()))"
+        }
+      }
+    }
+  }
+}
