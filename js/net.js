@@ -101,6 +101,7 @@ function FireNet() {
   };
 
   N.setGlobal = (k, v) => db.ref("global/" + k).set(v);
+  N.resetAll = async t => { await db.ref("players").remove(); await db.ref("global/reset").set(t); };
   N.gift = (uid, g) => db.ref("gifts/" + uid).push(g);
   return N;
 }
@@ -142,6 +143,7 @@ function LocalNet() {
     return { reward: v };
   };
   N.setGlobal = async (k, v) => { D.global[k] = v; put(); pubG(); };
+  N.resetAll = async t => { Object.keys(D.players).filter(u => !u.startsWith("sample")).forEach(u => delete D.players[u]); D.redeemed = {}; D.global.reset = t; put(); pubG(); };
   N.gift = async (u, g) => { if (u === "local") N.ev.gift.emit(g); };
   return N;
 }

@@ -218,6 +218,7 @@ function adminHTML(){const bo=G.boost,on=bo.until>snow(),q=AD.q.toLowerCase(),li
   <div class="row"><input id="tmS" type="number" min="3" max="600" value="10" style="flex:1" aria-label="Timer seconds"><button class="b2" data-act="timer">Screen timer</button></div>
   <p class="note">Sounds play for everyone online. These are placeholders until your clips are added.</p>
   <div class="row">${[["horn","Airhorn"],["alarm","Alarm"],["ding","Ding"],["boom","Boom"]].map(([k,t])=>`<button class="b1" data-act="sfx" data-s="${k}">${t}</button>`).join("")}</div></div>
+ ${isOwner()?`<form class="sec danger" id="resetForm"><h3>Reset everyone</h3><p class="note">Wipes every player back to level 1 with nothing, and clears the leaderboard. Codes, roles and bans stay. Can't be undone.</p><input id="resetIn" placeholder="Type RESET to confirm" autocomplete="off" aria-label="Type RESET to confirm"><button class="b3">Reset everyone</button><div class="msg" id="resetMsg" aria-live="polite"></div></form>`:""}
  <form class="sec" id="updForm"><h3>Update announcement</h3><input id="updV" value="${esc(G.update.ver)}" aria-label="Version" autocomplete="off"><input id="updT" value="${esc(G.update.text)}" aria-label="Update message" autocomplete="off"><button class="b2">Save update</button><div class="msg" id="updMsg" aria-live="polite"></div></form>
  ${NET.online?"":'<button class="b1" data-act="logout">Log out of admin</button>'}`}
 function renderWin(){const k=openWin,wb=$("wb");if(!k)return;let h="";
@@ -243,6 +244,7 @@ function renderWin(){const k=openWin,wb=$("wb");if(!k)return;let h="";
 function bindWin(){
  const lf=$("loginForm");if(lf)lf.onsubmit=e=>{e.preventDefault();if(NET.ownerLogin&&NET.ownerLogin($("loginIn").value)){toast("WELCOME, OWNER");refreshAdmin();renderWin()}else $("loginMsg").textContent="Wrong code"};
  const af=$("annForm");if(af)af.onsubmit=e=>{e.preventDefault();const t=$("annIn").value.trim();if(!t)return;NET.setGlobal("ann",{t,at:snow(),by:NET.me.name}).catch(()=>toast("Not allowed"));closeWin()};
+ const rf=$("resetForm");if(rf)rf.onsubmit=e=>{e.preventDefault();if($("resetIn").value.trim()!=="RESET"){$("resetMsg").textContent="Type RESET exactly to confirm";return}NET.resetAll(snow()).then(()=>{toast("EVERYONE WAS RESET")}).catch(()=>$("resetMsg").textContent="Not allowed")};
  const uf=$("updForm");if(uf)uf.onsubmit=e=>{e.preventDefault();NET.setGlobal("update",{ver:$("updV").value.trim()||G.update.ver,text:$("updT").value.trim()||G.update.text}).then(()=>$("updMsg").textContent="Saved! Players see it next time they press Play.").catch(()=>$("updMsg").textContent="Not allowed")};
  const ps=$("pSearch");if(ps)ps.oninput=()=>{AD.q=ps.value.trim();const pos=ps.selectionStart;renderWin();const n=$("pSearch");n.focus();n.setSelectionRange(pos,pos)};
  const gf=$("giftForm");if(gf){const sync=()=>{const t=$("gfType").value;$("gfAmt").hidden=!["money","gems","level"].includes(t);$("gfFruit").hidden=t!=="fruit";$("gfTier").hidden=!["sword","equip","armor"].includes(t);if(t==="level")$("gfAmt").value=S.lvl};$("gfType").onchange=sync;sync();
@@ -322,11 +324,12 @@ setInterval(()=>{if(!playing){draw();return}const t=now(),h=ench("haste")+effAut
  else S.php=Math.min(maxP(),S.php+maxP()*.005);
  const key=S.isle+"-"+S.tgt+"-"+bossOpen()+"-"+isBoss()+"-"+enraged()+"-"+S.fruit+"-"+S.sword+"-"+S.armor+"-"+S.fruits.length;if(key!==lastKey){lastKey=key;paintWorld();drawHot();drawTargets()}
  draw()},100);
-function load(d){S=Object.assign(fresh(),d&&d.seeds!==undefined?d:{});if(!ISL[S.isle])S.isle=0;if(!(S.tgt>=0&&S.tgt<=3))S.tgt=0;S.prog=S.prog||{};if(!S.boost)S.boost={money:0,dmg:0};for(const k of["elv","adm","players","role","codes","wave"])delete S[k];S.lvl=Math.min(MAXL,S.lvl);S.fruits=(S.fruits||[]).filter(fruitOf);if(S.fruit&&!fruitOf(S.fruit))S.fruit=null;S.used=S.used||[];S.sp=Object.assign({str:0,vit:0,fru:0,luck:0},S.sp||{});S.mast=S.mast||{};S.daily=S.daily||{last:"",streak:0};S.quests=S.quests||[];S.qn=S.qn||0;fillQuests();S.gear=S.gear||[];
+const SAVE_VER=2;
+function load(d){if(d&&(d.v!==SAVE_VER||(G.reset&&d.resetSeen!==G.reset)))d=null;S=Object.assign(fresh(),d&&d.seeds!==undefined?d:{});S.v=SAVE_VER;if(G.reset)S.resetSeen=G.reset;if(!ISL[S.isle])S.isle=0;if(!(S.tgt>=0&&S.tgt<=3))S.tgt=0;S.prog=S.prog||{};if(!S.boost)S.boost={money:0,dmg:0};for(const k of["elv","adm","players","role","codes","wave"])delete S[k];S.lvl=Math.min(MAXL,S.lvl);S.fruits=(S.fruits||[]).filter(fruitOf);if(S.fruit&&!fruitOf(S.fruit))S.fruit=null;S.used=S.used||[];S.sp=Object.assign({str:0,vit:0,fru:0,luck:0},S.sp||{});S.mast=S.mast||{};S.daily=S.daily||{last:"",streak:0};S.quests=S.quests||[];S.qn=S.qn||0;fillQuests();S.gear=S.gear||[];
  if(!S.gear.length){const g=mk("sword",0,"Rusty Cutlass");S.sword=g.id}if(isBoss()&&!bossOpen())S.tgt=0;if(!S.hp||S.hp>maxHp())S.hp=maxHp();if(!(S.php>0))S.php=maxP()}
 const _openW=openW;openW=k=>{_openW(k);if(k==="admin")refreshAdmin();if(k==="leader")refreshBoard()};
 let pendingGifts=[],banned=false;
-NET.ev.global.on(g=>{const prev=G.sound;G=g;if(g.sound&&g.sound.at&&(!prev||prev.at!==g.sound.at)&&snow()-g.sound.at<8000&&started)sfx(g.sound.k);$("verT").textContent=G.update.ver;if(openWin==="admin"&&!(document.activeElement&&document.activeElement.closest("#wb form")))renderWin()});
+NET.ev.global.on(g=>{const prev=G.sound,prevReset=G.reset;G=g;if(started&&g.reset&&g.reset!==prevReset&&S.resetSeen!==g.reset){load(null);lastKey="";closeWin();paintWorld();drawHot();draw();save();toast("THE SEAS WERE RESET!");log("An owner reset everyone. Fresh start!")}if(g.sound&&g.sound.at&&(!prev||prev.at!==g.sound.at)&&snow()-g.sound.at<8000&&started)sfx(g.sound.k);$("verT").textContent=G.update.ver;if(openWin==="admin"&&!(document.activeElement&&document.activeElement.closest("#wb form")))renderWin()});
 NET.ev.gift.on(g=>{if(started)applyGift(g);else pendingGifts.push(g)});
 NET.ev.ban.on(b=>{banned=b;$("banned").hidden=!b;if(b){playing=false;closeWin()}});
 NET.ev.role.on(()=>{$("adminBtn").hidden=NET.online&&!staff();if(openWin==="admin"){refreshAdmin();renderWin()}});
