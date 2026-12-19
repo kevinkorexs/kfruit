@@ -14,6 +14,10 @@ const FRUITS=[["Rocket",0,"N"],["Spin",0,"N"],["Blade",0,"N"],["Spring",0,"N"],[
  return f});
 const SW=["Cutlass","Katana","Saber","Rapier","Broadblade","Scimitar","Twin Daggers","Greatsword"];
 const EQ=["Ring","Amulet","Cape","Bandana","Compass","Belt"];
+const AR=["Leather Vest","Chainmail","Scale Mail","Plate Armor","Captain's Coat","Iron Cuirass"];
+const SHOP_SW=["Rusty Cutlass","Coral Saber","Palm Katana","Desert Scimitar","Bonecrest Blade","Frostbite Edge","Thunder Rapier","Magma Greatsword","Skyreaver","Kraken Fang","Shade Daggers","Prism Blade","Titan Cleaver","Abyss Reaper","Tidebreaker"];
+const SHOP_AR=["Sailor Vest","Coral Mail","Palm Guard","Sandstone Plate","Bone Armor","Frost Plate","Storm Mail","Magma Plate","Sky Guard","Kraken Hide","Shade Cloak","Prism Plate","Titan Plate","Abyss Armor","Tide Emperor Plate"];
+const KIND={sword:"Sword",armor:"Armor",equip:"Equipment"};
 const EN={sharp:"Sharpness",greed:"Greed",crit:"Critical",luck:"Fortune",haste:"Haste"};
 const ROMAN=["","I","II","III","IV","V"];
 const WORLDS=[
@@ -32,14 +36,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const now=()=>Date.now();
 
 let S, eff={type:null,until:0}, logs=[], openWin=null;
-const fresh=()=>({seeds:0,pearls:0,lvl:1,xp:0,isle:0,tgt:0,prog:{},cleared:[],bossEnd:0,nextHit:0,php:100,kills:0,hp:0,fruits:[],fruit:null,gear:[],sword:null,equip:null,rolls:0,codes:{},used:[],nid:1,cdUntil:0,boost:{money:0,dmg:0},kt:false,seenVer:null});
+const fresh=()=>({seeds:0,pearls:0,lvl:1,xp:0,isle:0,tgt:0,prog:{},cleared:[],bossEnd:0,nextHit:0,php:100,kills:0,hp:0,fruits:[],fruit:null,gear:[],sword:null,equip:null,armor:null,rolls:0,codes:{},used:[],nid:1,cdUntil:0,boost:{money:0,dmg:0},kt:false,seenVer:null});
 let dirty=false;function save(){dirty=true}
 function flush(){if(dirty&&S&&started){dirty=false;NET.save(S)}}
 
-function mk(kind,tier){const list=kind==="sword"?SW:EQ;const g={id:S.nid++,kind,tier,name:list[Math.floor(Math.random()*list.length)],ench:[]};S.gear.push(g);return g}
+function mk(kind,tier,name){const list=kind==="sword"?SW:kind==="armor"?AR:EQ;const g={id:S.nid++,kind,tier,name:name||list[Math.floor(Math.random()*list.length)],ench:[]};S.gear.push(g);return g}
+const armHp=g=>g?.08*(g.tier+1):0, armDr=g=>g?Math.min(.6,.006*(g.tier+1)):0;
 const byId=id=>S.gear.find(g=>g.id===id);
 const fruitOf=id=>FRUITS.find(f=>f.id===id);
-function ench(k){let t=0;for(const id of[S.sword,S.equip]){const g=byId(id);if(g)for(const e of g.ench)if(e.k===k)t+=e.l}return t}
+function ench(k){let t=0;for(const id of[S.sword,S.equip,S.armor]){const g=byId(id);if(g)for(const e of g.ench)if(e.k===k)t+=e.l}return t}
 const swordDmg=g=>Math.round(3*Math.pow(1.06,g.tier));
 function mult(){return eff.until>now()?eff.mult||1:1}
 const effAuto=()=>eff.until>now()?eff.auto||0:0;
@@ -51,7 +56,7 @@ const mobName=()=>S.tgt===3?isl().boss:MOBN[isl().w][S.tgt];
 const isBoss=()=>S.tgt===3, isWB=()=>isBoss()&&isl().wb;
 const bossTime=()=>isWB()?45:Math.max(20,30-isl().w*5);
 const maxHp=()=>Math.round(8*Math.pow(elv(),1.6))*(isBoss()?(isWB()?30:12):1);
-const maxP=()=>100+10*(S.lvl-1);
+const maxP=()=>Math.round((100+10*(S.lvl-1))*(1+armHp(byId(S.armor))));
 const bossHitPct=()=>isWB()?.15:[.06,.09,.12][isl().w];
 const enraged=()=>isBoss()&&S.hp<maxHp()/2;
 const armor=()=>enraged()?(isWB()?.4:.6):1;
@@ -76,13 +81,16 @@ function tap(x,y){if(!playing)return;if(!S.kt&&Math.random()<1/3000){S.kt=true;t
 function startBoss(){S.bossEnd=now()+bossTime()*1000;S.nextHit=now()+2000}
 function kill(){const E=$("enemy");E.classList.remove("hurt");anim(E,"die");setTimeout(()=>{E.classList.remove("die");anim(E,"spawn")},280);const boss=isBoss(),wb=isWB(),t=isl();const s=Math.round(maxHp()*(boss?.25:.6)*seedMult()),xp=(5+elv()*6)*(wb?40:boss?12:1);S.seeds+=s;S.xp+=xp;S.kills++;
  if(boss){S.pearls+=wb?10:2;S.php=maxP();if(!S.cleared.includes(t.i)){S.cleared.push(t.i);toast(wb?"WORLD BOSS DEFEATED!":"ISLAND CLEARED!");log(`${t.boss} defeated!`);const nx=ISL[t.i+1];if(nx)log(nx.w>t.w?`${WORLDS[nx.w].n} unlocks at level ${WORLDS[nx.w].gate}`:`Next island: ${nx.n} (level ${nx.lv})`)}}
- if(boss||Math.random()<.25){const g=mk(Math.random()<.6?"sword":"equip",rollTier(boss?Math.min(TOP-1,t.i*2+(wb?8:0)):0));log(`Drop: ${RN[g.tier]} ${g.name}`);if(g.tier>=10)toast(`${RN[g.tier]} ${g.name}!`)}
+ if(boss||Math.random()<.25){const g=mk("equip",rollTier(boss?Math.min(TOP-1,t.i*2+(wb?8:0)):0));log(`Drop: ${RN[g.tier]} ${g.name}`);if(g.tier>=10)toast(`${RN[g.tier]} ${g.name}!`)}
  while(S.xp>=xpNeed()&&S.lvl<MAXL){S.xp-=xpNeed();S.lvl++;S.php=maxP();toast(`LEVEL UP! ${S.lvl}`);log(`Level up! Now level ${S.lvl}`)}
  if(S.lvl>=MAXL)S.xp=0;if(boss)S.tgt=0;else{S.prog[t.i]=(S.prog[t.i]||0)+1;if(S.prog[t.i]===10&&!S.cleared.includes(t.i)){toast("BOSS UNLOCKED!");log(`${t.boss} can be fought now. Tap BOSS.`)}}S.hp=maxHp();
  save();if(openWin)renderWin()}
 function setTarget(i){if(i===S.tgt)return;if(i===3&&!bossOpen()){toast(`Beat ${10-(S.prog[S.isle]||0)} more enemies first`);return}S.tgt=i;S.hp=maxHp();if(isBoss()){startBoss();toast(`${isl().boss} appears!`);log(`${isl().boss} appears! Beat them in ${bossTime()}s.`)}save();lastKey="";draw()}
 function drawTargets(){const t=isl(),nx=ISL[t.i+1],span=(nx?nx.lv:MAXL)-t.lv;$("tgts").innerHTML=[0,1,2,3].map(i=>{const lv=Math.max(1,t.lv+Math.floor(span*TFR[i])),open=i<3||bossOpen();return `<button class="tg${i===S.tgt?" on":""}${i===3?" boss":""}${open?"":" lock"}" data-tg="${i}">${i===3?"BOSS":MOBN[t.w][i]}<small>${open?"Lv "+fmt(lv):"Locked"}</small></button>`}).join("")}
 function travel(i){if(!canGo(i))return;S.isle=i;S.tgt=0;S.hp=maxHp();S.php=maxP();eff={type:null,until:0};log(`Sailed to ${ISL[i].n}`);toast(ISL[i].n);save();closeWin();paintWorld();draw()}
+const maxIsle=()=>{let m=0;ISL.forEach(t=>{if(canGo(t.i))m=t.i});return m};
+const shopTier=i=>Math.min(TOP-1,Math.round(i*6.5)), shopPrice=(i,k)=>S.kt?0:Math.round((k==="armor"?200:240)*Math.pow(ISL[i].lv,1.6)), chestPrice=k=>S.kt?0:Math.max(1500,3*shopPrice(maxIsle(),k));
+let shopTab="fruits";
 function give(type,val,amt){if(type==="seeds"){S.seeds+=amt;return `$${fmt(amt)}`}if(type==="fruit"){S.fruits.push(val);return fruitOf(val).n}const g=mk(type,+val);return `${RN[g.tier]} ${g.name}`}
 
 function guy(o){const O="#1a0d05",skin=o.skin||"#f2c79a",coat=o.coat||"#b3261e",blade=o.blade||"#dfe6ea",eye=o.eye||"#111";
@@ -107,6 +115,7 @@ function guy(o){const O="#1a0d05",skin=o.skin||"#f2c79a",coat=o.coat||"#b3261e",
  <circle cx="63" cy="114" r="3" fill="#ffd84a" stroke="${O}" stroke-width="1.5"/><circle cx="63" cy="128" r="3" fill="#ffd84a" stroke="${O}" stroke-width="1.5"/>
  <path d="M54 70 Q54 38 82 40 Q110 42 108 72 Q108 98 82 98 Q54 96 54 70Z" fill="${skin}" stroke="${O}" stroke-width="4"/>
  <path d="M56 72 Q50 72 52 80 Q56 84 58 80" fill="${skin}" stroke="${O}" stroke-width="3"/>
+ ${o.armor?`<ellipse cx="56" cy="104" rx="14" ry="9" fill="${o.armor}" stroke="${O}" stroke-width="3.5"/><ellipse cx="104" cy="104" rx="14" ry="9" fill="${o.armor}" stroke="${O}" stroke-width="3.5"/><path d="M62 112 Q80 106 98 112 L96 136 Q80 142 64 136Z" fill="${o.armor}" stroke="${O}" stroke-width="3.5" opacity=".92"/><path d="M80 112 V138" stroke="${O}" stroke-width="2" opacity=".5"/>`:""}
  ${face}${hat}
  <g class="arm">${limb("M98 108 Q112 118 122 122",coat,13)}<circle cx="124" cy="124" r="8" fill="${skin}" stroke="${O}" stroke-width="3"/>${weapon}</g>`}
 function kraken(rage){const O="#1a0d05",c="#7a3ab8",c2="#a86ae0";let t="";for(let i=0;i<6;i++){const x=22+i*23;t+=`<g class="tent" style="animation-delay:${-i*.25}s"><path d="M${x} 120 Q${x-14} 150 ${x+4} 170 Q${x+20} 186 ${x-6} 194" stroke="${O}" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M${x} 120 Q${x-14} 150 ${x+4} 170 Q${x+20} 186 ${x-6} 194" stroke="${c}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="${x-5}" cy="152" r="3" fill="${c2}"/><circle cx="${x+5}" cy="172" r="3" fill="${c2}"/></g>`}
@@ -114,7 +123,7 @@ function kraken(rage){const O="#1a0d05",c="#7a3ab8",c2="#a86ae0";let t="";for(le
  <ellipse cx="58" cy="88" rx="16" ry="19" fill="#fff6c0" stroke="${O}" stroke-width="4"/><ellipse cx="102" cy="88" rx="16" ry="19" fill="#fff6c0" stroke="${O}" stroke-width="4"/><rect x="${rage?51:53}" y="80" width="10" height="${rage?8:18}" rx="3" fill="${rage?"#ff2020":O}"/><rect x="${rage?95:97}" y="80" width="10" height="${rage?8:18}" rx="3" fill="${rage?"#ff2020":O}"/>
  <path d="M38 66 L74 76 M122 66 L86 76" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M64 116 Q80 126 96 116" stroke="${O}" stroke-width="4" fill="none"/>`}
 const svgWrap=(inner,flip)=>`<svg viewBox="0 0 160 200">${flip?`<g transform="translate(160 0) scale(-1 1)">${inner}</g>`:inner}</svg>`;
-function playerSvg(){const sw=byId(S.sword),f=S.fruit&&fruitOf(S.fruit);return svgWrap(guy({hat:"tri",coat:"#b3261e",blade:sw?RC[sw.tier]:"#dfe6ea",aura:f?f.col:null}),false)}
+function playerSvg(){const sw=byId(S.sword),ar=byId(S.armor),f=S.fruit&&fruitOf(S.fruit);return svgWrap(guy({hat:"tri",coat:"#b3261e",blade:sw?RC[sw.tier]:"#dfe6ea",armor:ar?RC[ar.tier]:null,aura:f?f.col:null}),false)}
 function enemySvg(){const t=isl(),b=isBoss(),r=enraged(),h=b?t.h:(t.h+120)%360;
  if(b&&t.i===9)return svgWrap(kraken(r),false);
  let o;
@@ -165,12 +174,12 @@ function openW(k){openWin=k;$("wt").textContent=TITLES[k];$("veil").hidden=false
 function closeWin(){openWin=null;$("veil").hidden=true;for(const b of document.querySelectorAll(".ib"))b.classList.remove("on")}
 const tierOpts=RN.map((n,i)=>`<option value="${i}">${i+1}. ${n}</option>`).join("");
 const fruitOpts=FRUITS.map(f=>`<option value="${f.id}">${f.n}</option>`).join("");
-function gearCard(g){const on=g.id===S.sword||g.id===S.equip,cost=enchCost(g),full=g.ench.length>=3&&g.ench.every(e=>e.l>=5);
- return `<div class="card${on?" on":""}" style="--c:${RC[g.tier]}"><span class="rar">${RN[g.tier]} · T${g.tier+1}</span><b>${esc(g.name)}</b><span class="note">${g.kind==="sword"?`+${fmt(swordDmg(g))} damage`:`+${4*(g.tier+1)}% damage`}</span><span class="ench">${g.ench.map(e=>EN[e.k]+" "+ROMAN[e.l]).join(", ")||"No enchants"}</span><div class="row"><button class="b1" data-eq="${g.id}" ${on?"disabled":""}>${on?"Equipped":"Equip"}</button><button class="b3" data-en="${g.id}" ${full||S.seeds<cost?"disabled":""}>${full?"Maxed":"Enchant $"+fmt(cost)}</button></div></div>`}
-const giftLabel=g=>({money:"$"+fmt(g.amt),gems:g.amt+" Gems",fruit:fruitOf(g.val)?fruitOf(g.val).n:"a fruit",sword:RN[g.val]+" sword",equip:RN[g.val]+" equipment",level:"level "+g.amt,kt:g.val?"the Kevin Token":"Kevin Token removed"}[g.type]||"a gift");
+function gearCard(g){const on=g.id===S.sword||g.id===S.equip||g.id===S.armor,cost=enchCost(g),full=g.ench.length>=3&&g.ench.every(e=>e.l>=5);
+ return `<div class="card${on?" on":""}" style="--c:${RC[g.tier]}"><span class="rar">${RN[g.tier]} · T${g.tier+1}</span><span class="note">${KIND[g.kind]}</span><b>${esc(g.name)}</b><span class="note">${g.kind==="sword"?`+${fmt(swordDmg(g))} damage`:g.kind==="armor"?`+${Math.round(armHp(g)*100)}% HP · ${Math.round(armDr(g)*100)}% less boss damage`:`+${4*(g.tier+1)}% damage`}</span><span class="ench">${g.ench.map(e=>EN[e.k]+" "+ROMAN[e.l]).join(", ")||"No enchants"}</span><div class="row"><button class="b1" data-eq="${g.id}" ${on?"disabled":""}>${on?"Equipped":"Equip"}</button><button class="b3" data-en="${g.id}" ${full||S.seeds<cost?"disabled":""}>${full?"Maxed":"Enchant $"+fmt(cost)}</button></div></div>`}
+const giftLabel=g=>({money:"$"+fmt(g.amt),gems:g.amt+" Gems",fruit:fruitOf(g.val)?fruitOf(g.val).n:"a fruit",sword:RN[g.val]+" sword",armor:RN[g.val]+" armor",equip:RN[g.val]+" equipment",level:"level "+g.amt,kt:g.val?"the Kevin Token":"Kevin Token removed"}[g.type]||"a gift");
 function applyGift(g){if(!g||!S)return;
  if(g.type==="money")S.seeds+=Math.max(0,+g.amt||0);else if(g.type==="gems")S.pearls+=Math.max(0,Math.floor(+g.amt||0));
- else if(g.type==="fruit"&&fruitOf(g.val))S.fruits.push(g.val);else if(g.type==="sword"||g.type==="equip")mk(g.type,Math.min(TOP,Math.max(0,+g.val||0)));
+ else if(g.type==="fruit"&&fruitOf(g.val))S.fruits.push(g.val);else if(g.type==="sword"||g.type==="equip"||g.type==="armor")mk(g.type,Math.min(TOP,Math.max(0,+g.val||0)));
  else if(g.type==="level"){S.lvl=Math.min(MAXL,Math.max(1,Math.floor(+g.amt||1)));S.xp=0;S.php=maxP()}else if(g.type==="kt")S.kt=!!g.val;else return;
  const m=(g.from?g.from+" gave you ":"You got ")+giftLabel(g);toast(m);log(m);save();if(openWin)renderWin();drawHot();draw()}
 function refreshAdmin(){if(!staff())return;Promise.all([NET.players(),NET.codes()]).then(([p,c])=>{AD.players=p;AD.codes=c||{};if(openWin==="admin")renderWin()}).catch(()=>toast("Admin load failed"))}
@@ -182,8 +191,8 @@ function adminHTML(){const bo=G.boost,on=bo.until>snow(),q=AD.q.toLowerCase(),li
  return `<p class="note">You're ${isOwner()?"the owner":"an admin"}${NET.online?"":" (offline test mode: only this device)"}.</p>
  <form class="sec" id="annForm"><h3>Announcement</h3><input id="annIn" maxlength="80" placeholder="Message for everyone" autocomplete="off" aria-label="Announcement"><button class="b2">Send to everyone</button></form>
  <div class="sec"><h3>Click boost for everyone${on?` · x${bo.x} active`:""}</h3><div class="row"><select id="boX" style="flex:1" aria-label="Boost size">${[2,3,5,10,15,20,25,30].map(x=>`<option value="${x}">x${x}</option>`).join("")}</select><select id="boM" style="flex:1" aria-label="Boost length">${[1,5,10,30,60].map(m=>`<option value="${m}">${m} min</option>`).join("")}</select></div><button class="b2" data-act="boost">Start boost</button>${on?'<button class="b1" data-act="boostoff">End boost</button>':""}</div>
- <form class="sec" id="giftForm"><h3>Give to a player</h3><select id="gfTo" aria-label="Player">${targets}</select><select id="gfType" aria-label="Gift type"><option value="money">Money</option><option value="gems">Gems</option><option value="fruit">Fruit</option><option value="sword">Sword</option><option value="equip">Equipment</option><option value="level">Set level</option><option value="kt1">Kevin Token</option><option value="kt0">Remove Kevin Token</option></select><input id="gfAmt" type="number" min="1" value="100000" aria-label="Amount"><select id="gfFruit" hidden aria-label="Fruit">${fruitOpts}</select><select id="gfTier" hidden aria-label="Rarity">${tierOpts}</select><button class="b2">Send gift</button><div class="msg" id="gfMsg" aria-live="polite"></div></form>
- <form class="sec" id="mkForm"><h3>Make a code</h3><input id="mkCode" placeholder="Code name, e.g. FREEFRUIT" autocomplete="off" aria-label="Code name"><select id="mkType" aria-label="Reward"><option value="fruit">Fruit</option><option value="sword">Sword</option><option value="equip">Equipment</option><option value="seeds">Money</option><option value="gems">Gems</option></select><select id="mkVal" aria-label="Reward item">${fruitOpts}</select><input id="mkAmt" type="number" min="1" value="1000" hidden aria-label="Amount"><input id="mkUses" type="number" min="1" value="100" aria-label="Max uses" placeholder="Max uses"><button class="b2">Create code</button><div class="msg" id="mkMsg" aria-live="polite"></div></form>
+ <form class="sec" id="giftForm"><h3>Give to a player</h3><select id="gfTo" aria-label="Player">${targets}</select><select id="gfType" aria-label="Gift type"><option value="money">Money</option><option value="gems">Gems</option><option value="fruit">Fruit</option><option value="sword">Sword</option><option value="armor">Armor</option><option value="equip">Equipment</option><option value="level">Set level</option><option value="kt1">Kevin Token</option><option value="kt0">Remove Kevin Token</option></select><input id="gfAmt" type="number" min="1" value="100000" aria-label="Amount"><select id="gfFruit" hidden aria-label="Fruit">${fruitOpts}</select><select id="gfTier" hidden aria-label="Rarity">${tierOpts}</select><button class="b2">Send gift</button><div class="msg" id="gfMsg" aria-live="polite"></div></form>
+ <form class="sec" id="mkForm"><h3>Make a code</h3><input id="mkCode" placeholder="Code name, e.g. FREEFRUIT" autocomplete="off" aria-label="Code name"><select id="mkType" aria-label="Reward"><option value="fruit">Fruit</option><option value="sword">Sword</option><option value="armor">Armor</option><option value="equip">Equipment</option><option value="seeds">Money</option><option value="gems">Gems</option></select><select id="mkVal" aria-label="Reward item">${fruitOpts}</select><input id="mkAmt" type="number" min="1" value="1000" hidden aria-label="Amount"><input id="mkUses" type="number" min="1" value="100" aria-label="Max uses" placeholder="Max uses"><button class="b2">Create code</button><div class="msg" id="mkMsg" aria-live="polite"></div></form>
  <div class="sec"><h3>Active codes</h3>${cl.length?cl.map(([c,v])=>`<div class="offer"><span class="note">${esc(c)}: ${esc(v.label)} (${esc(v.left)} left)</span><button class="b1" data-act="delcode" data-c="${esc(c)}">Delete</button></div>`).join(""):'<p class="note">None yet</p>'}</div>
  <div class="sec"><h3>Players (${AD.players.length})</h3><p class="note">${isOwner()?"Only you can see PINs and give owner.":"Only the owner can see PINs or give owner."} Owners can't be banned.</p><input id="pSearch" placeholder="Search name" value="${esc(AD.q)}" autocomplete="off" aria-label="Search players"><button class="b1" data-act="prefresh">Refresh</button>${list.map(prow).join("")||'<p class="note">No players yet</p>'}</div>
  <div class="sec"><h3>Admin abuse</h3>
@@ -196,24 +205,27 @@ function adminHTML(){const bo=G.boost,on=bo.until>snow(),q=AD.q.toLowerCase(),li
 function renderWin(){const k=openWin,wb=$("wb");if(!k)return;let h="";
  if(k==="worlds")h=WORLDS.map((w,wi)=>`<div class="sec"><h3>World ${wi+1}: ${w.n}${w.gate>1?` · needs level ${w.gate}`:""}</h3>`+ISL.filter(t=>t.w===wi).map(t=>{const here=t.i===S.isle,ok=canGo(t.i),done=S.cleared.includes(t.i);return `<div class="isl${here?" here":""}${ok?"":" lock"}"><div><b>${t.n}</b> <span class="note">Lv ${t.lv}+</span><p class="note">${t.wb?"World boss":"Boss"}: ${t.boss}${done?" · cleared":""}</p></div><button class="${ok&&!here?"b2":"b1"}" data-go="${t.i}" ${!ok||here?"disabled":""}>${here?"Here":ok?"Sail":"Locked"}</button></div>`}).join("")+`</div>`).join("");
  else if(k==="fruits")h=`<p class="note">Eat a fruit for a damage boost. Its ability goes in hotbar slot 2. Other fruits fill slots 3 to 9 so you can swap fast.</p><div class="grid">`+(S.fruits.length?[...new Set(S.fruits)].map(id=>{const f=fruitOf(id),n=S.fruits.filter(x=>x===id).length;return `<div class="card${S.fruit===id?" on":""}" style="--c:${RC[f.r]}">${fruitSvg(f)}<span class="rar">${FR_RAR[f.rk]} · ${f.type}</span><b>${f.n}${n>1?" x"+n:""}</b><span class="note">x${f.m} damage · ${f.ab}: ${f.d}</span><button class="b2" data-fr="${id}" ${S.fruit===id?"disabled":""}>${S.fruit===id?"Eaten":"Eat"}</button></div>`}).join(""):`<p class="note">No fruits yet. Roll one in the Shop.</p>`)+`</div>`;
- else if(k==="gear")h=`<p class="note">Enemies drop gear, bosses always do. Enchant with money: up to 3 enchants, each up to V.</p><div class="grid">${[...S.gear].sort((a,b)=>b.tier-a.tier).map(gearCard).join("")}</div>`;
- else if(k==="shop"){const c=rollCost(),mb=S.boost.money>now(),db=S.boost.dmg>now();h=`<div class="sec"><h3>Fruit Dealer</h3><div class="offer"><span class="note">Roll a random fruit. Price goes up each roll.</span><button class="b2" data-act="roll" ${S.seeds<c?"disabled":""}>$${fmt(c)}</button></div></div>
- <div class="sec"><h3>Gem Shop</h3><div class="offer"><span class="note">2x money for 5 minutes${mb?" (active)":""}</span><button class="b3" data-act="bm" ${S.pearls<gc(5)?"disabled":""}>${gc(5)} Gems</button></div><div class="offer"><span class="note">2x damage for 5 minutes${db?" (active)":""}</span><button class="b3" data-act="bd" ${S.pearls<gc(8)?"disabled":""}>${gc(8)} Gems</button></div></div>
- <form class="promo" id="codeForm"><div class="t o">Get codes from the owners!</div><input id="codeIn" placeholder="Enter Code" autocomplete="off" aria-label="Enter code"><button>Redeem</button><div class="msg" id="codeMsg" aria-live="polite"></div></form>`}
- else if(k==="rarity")h=`<p class="note">Odds for one gear drop. Tier 100 (Owner) only comes from codes or admins.</p><div class="grid">${RN.map((n,i)=>`<div class="card" style="--c:${RC[i]};padding:6px 8px"><span class="rar">${i+1}. ${n}</span><span class="note">${i===TOP?"Codes / admin only":"1 in "+fmt(Math.max(1,Math.round(WS/W[i])))}</span></div>`).join("")}</div>`;
+ else if(k==="gear")h=`<p class="note">Buy swords and armor in the Shop. Enemies and bosses drop equipment. Enchant anything with money: up to 3 enchants, each up to V.</p>`+["sword","armor","equip"].map(kd=>{const L=S.gear.filter(x=>x.kind===kd).sort((a,b)=>b.tier-a.tier);return `<div class="sec"><h3>${KIND[kd]}${kd==="equip"?"":kd==="sword"?"s":""} (${L.length})</h3>${L.length?`<div class="grid">${L.map(gearCard).join("")}</div>`:'<p class="note">None yet</p>'}</div>`}).join("");
+ else if(k==="shop"){const T=[["fruits","Fruits"],["swords","Swords"],["armor","Armor"],["gems","Gems"],["codes","Codes"]];h=`<div class="stabs">${T.map(([k2,t])=>`<button class="tg${shopTab===k2?" on":""}" data-st="${k2}">${t}</button>`).join("")}</div>`;
+  if(shopTab==="fruits"){const c=rollCost();h+=`<div class="sec"><h3>Fruit Dealer</h3><div class="offer"><span class="note">Roll a random fruit. Price goes up each roll.</span><button class="b2" data-act="roll" ${S.seeds<c?"disabled":""}>$${fmt(c)}</button></div></div>`}
+  else if(shopTab==="swords"||shopTab==="armor"){const kd=shopTab==="swords"?"sword":"armor",names=kd==="sword"?SHOP_SW:SHOP_AR,cp=chestPrice(kd);
+   h+=`<div class="sec"><h3>${kd==="sword"?"Sword":"Armor"} Chest</h3><div class="offer"><span class="note">Random rarity. Better chances the further you've sailed.</span><button class="b3" data-chest="${kd}" ${S.seeds<cp?"disabled":""}>$${fmt(cp)}</button></div></div><div class="sec"><h3>${kd==="sword"?"Sword":"Armor"} Dealer</h3>`+names.map((n,i)=>{const ok=canGo(i),pr=shopPrice(i,kd),tr=shopTier(i);return `<div class="isl${ok?"":" lock"}"><div><b>${n}</b> <span class="rar" style="--c:${RC[tr]}">${RN[tr]}</span><p class="note">${kd==="sword"?`+${fmt(swordDmg({tier:tr}))} damage`:`+${Math.round(armHp({tier:tr})*100)}% HP · ${Math.round(armDr({tier:tr})*100)}% less boss damage`}${ok?"":` · unlocks at ${ISL[i].n}`}</p></div><button class="b2" data-buy="${kd}:${i}" ${!ok||S.seeds<pr?"disabled":""}>$${fmt(pr)}</button></div>`}).join("")+`</div>`}
+  else if(shopTab==="gems"){const mb=S.boost.money>now(),db=S.boost.dmg>now();h+=`<div class="sec"><h3>Gem Shop</h3><div class="offer"><span class="note">2x money for 5 minutes${mb?" (active)":""}</span><button class="b3" data-act="bm" ${S.pearls<gc(5)?"disabled":""}>${gc(5)} Gems</button></div><div class="offer"><span class="note">2x damage for 5 minutes${db?" (active)":""}</span><button class="b3" data-act="bd" ${S.pearls<gc(8)?"disabled":""}>${gc(8)} Gems</button></div></div>`}
+  else h+=`<form class="promo" id="codeForm"><div class="t o">Get codes from the owners!</div><input id="codeIn" placeholder="Enter Code" autocomplete="off" aria-label="Enter code"><button>Redeem</button><div class="msg" id="codeMsg" aria-live="polite"></div></form>`}
+ else if(k==="rarity")h=`<p class="note">Odds for drops and chests. Tier 100 (Owner) only comes from codes or admins.</p><div class="grid">${RN.map((n,i)=>`<div class="card" style="--c:${RC[i]};padding:6px 8px"><span class="rar">${i+1}. ${n}</span><span class="note">${i===TOP?"Codes / admin only":"1 in "+fmt(Math.max(1,Math.round(WS/W[i])))}</span></div>`).join("")}</div>`;
  else if(k==="admin"&&!staff())h=NET.online?`<div class="sec"><h3>Admins only</h3><p class="note">Ask the owner for admin.</p></div>`:`<form class="sec" id="loginForm"><h3>Admin login (offline test)</h3><p class="note">Online, admin comes from your account instead.</p><input id="loginIn" type="password" autocomplete="off" placeholder="Secret code" aria-label="Secret code"><button class="b2">Log in</button><div class="msg" id="loginMsg" aria-live="polite"></div></form>`;
  else if(k==="admin")h=adminHTML();
  else if(k==="leader"){const rows=[...AD.board.filter(r=>!NET.me||r.uid!==NET.me.uid),{name:NET.me?NET.me.name:"you",lvl:S.lvl,me:1},...NET.bots.map(([name,lvl])=>({name,lvl,bot:1}))].sort((a,b)=>b.lvl-a.lvl).slice(0,50);h=`<div class="sec">${rows.map((r,i)=>`<div class="offer"><span><b>${i+1}.</b> ${esc(r.name)}${r.bot?' <span class="bot">BOT</span>':""}${r.me?" (you)":""}</span><b>Lv ${esc(r.lvl)}</b></div>`).join("")}</div>`}
  else if(k==="update")h=`<div class="sec" style="text-align:center"><h3>Update ${esc(G.update.ver)} is here!</h3><p class="note">${esc(G.update.text)}</p></div><button class="b2" data-act="updok">Let's go</button>`;
- else if(k==="stats"){const sw=byId(S.sword),eq=byId(S.equip),f=S.fruit&&fruitOf(S.fruit);h=`<div class="sec kv">${[["Tap damage",fmt(clickDmg())],["Sword",sw?`${RN[sw.tier]} ${sw.name}`:"None"],["Equipment",eq?`${RN[eq.tier]} ${eq.name}`:"None"],["Fruit",f?f.n:"None"],["Auto hits/sec",ench("haste")],["Crit chance",4*ench("crit")+"%"],["Money bonus","+"+Math.round((seedMult()-1)*100)+"%"],["Enemies beaten",S.kills],["Islands cleared",S.cleared.length+"/15"]].map(([a,b])=>`<span class="note">${a}</span><b>${esc(b)}</b>`).join("")}</div><p class="note">Icons: <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a> and game-icons.net (CC BY 3.0).</p><div class="sec log"><h3>Log</h3>${logs.map(l=>`<p>${esc(l)}</p>`).join("")||'<p>Nothing yet</p>'}</div>`}
+ else if(k==="stats"){const sw=byId(S.sword),eq=byId(S.equip),f=S.fruit&&fruitOf(S.fruit);h=`<div class="sec kv">${[["Tap damage",fmt(clickDmg())],["Sword",sw?`${RN[sw.tier]} ${sw.name}`:"None"],["Armor",byId(S.armor)?`${RN[byId(S.armor).tier]} ${byId(S.armor).name}`:"None"],["Equipment",eq?`${RN[eq.tier]} ${eq.name}`:"None"],["Max health",fmt(maxP())],["Boss damage taken","-"+Math.round(armDr(byId(S.armor))*100)+"%"],["Fruit",f?f.n:"None"],["Auto hits/sec",ench("haste")],["Crit chance",4*ench("crit")+"%"],["Money bonus","+"+Math.round((seedMult()-1)*100)+"%"],["Enemies beaten",S.kills],["Islands cleared",S.cleared.length+"/15"]].map(([a,b])=>`<span class="note">${a}</span><b>${esc(b)}</b>`).join("")}</div><p class="note">Icons: <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a> and game-icons.net (CC BY 3.0).</p><div class="sec log"><h3>Log</h3>${logs.map(l=>`<p>${esc(l)}</p>`).join("")||'<p>Nothing yet</p>'}</div>`}
  wb.innerHTML=h;bindWin()}
 function bindWin(){
  const lf=$("loginForm");if(lf)lf.onsubmit=e=>{e.preventDefault();if(NET.ownerLogin&&NET.ownerLogin($("loginIn").value)){toast("WELCOME, OWNER");refreshAdmin();renderWin()}else $("loginMsg").textContent="Wrong code"};
  const af=$("annForm");if(af)af.onsubmit=e=>{e.preventDefault();const t=$("annIn").value.trim();if(!t)return;NET.setGlobal("ann",{t,at:snow(),by:NET.me.name}).catch(()=>toast("Not allowed"));closeWin()};
  const uf=$("updForm");if(uf)uf.onsubmit=e=>{e.preventDefault();NET.setGlobal("update",{ver:$("updV").value.trim()||G.update.ver,text:$("updT").value.trim()||G.update.text}).then(()=>$("updMsg").textContent="Saved! Players see it next time they press Play.").catch(()=>$("updMsg").textContent="Not allowed")};
  const ps=$("pSearch");if(ps)ps.oninput=()=>{AD.q=ps.value.trim();const pos=ps.selectionStart;renderWin();const n=$("pSearch");n.focus();n.setSelectionRange(pos,pos)};
- const gf=$("giftForm");if(gf){const sync=()=>{const t=$("gfType").value;$("gfAmt").hidden=!["money","gems","level"].includes(t);$("gfFruit").hidden=t!=="fruit";$("gfTier").hidden=!["sword","equip"].includes(t);if(t==="level")$("gfAmt").value=S.lvl};$("gfType").onchange=sync;sync();
-  gf.onsubmit=e=>{e.preventDefault();const t=$("gfType").value,g={type:t,from:NET.me.name};if(t==="kt1"||t==="kt0"){g.type="kt";g.val=t==="kt1"}else if(t==="fruit")g.val=$("gfFruit").value;else if(t==="sword"||t==="equip")g.val=+$("gfTier").value;else g.amt=Math.max(1,+$("gfAmt").value||1);
+ const gf=$("giftForm");if(gf){const sync=()=>{const t=$("gfType").value;$("gfAmt").hidden=!["money","gems","level"].includes(t);$("gfFruit").hidden=t!=="fruit";$("gfTier").hidden=!["sword","equip","armor"].includes(t);if(t==="level")$("gfAmt").value=S.lvl};$("gfType").onchange=sync;sync();
+  gf.onsubmit=e=>{e.preventDefault();const t=$("gfType").value,g={type:t,from:NET.me.name};if(t==="kt1"||t==="kt0"){g.type="kt";g.val=t==="kt1"}else if(t==="fruit")g.val=$("gfFruit").value;else if(t==="sword"||t==="equip"||t==="armor")g.val=+$("gfTier").value;else g.amt=Math.max(1,+$("gfAmt").value||1);
    const to=$("gfTo"),name=to.options[to.selectedIndex].text;NET.gift(to.value,g).then(()=>$("gfMsg").textContent=`Sent ${giftLabel(g)} to ${name}`).catch(()=>$("gfMsg").textContent="Not allowed")}}
  const cf=$("codeForm");if(cf)cf.onsubmit=async e=>{e.preventDefault();const c=$("codeIn").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"");if(!c)return;let m;
   try{if(S.used.includes(c))m="You already used this code!";else if(c==="KFRUITBETA"){S.used.push(c);S.seeds+=1000;S.fruits.push("flame");m="Redeemed: $1,000 + Flame Fruit!"}
@@ -222,7 +234,7 @@ function bindWin(){
  const mf=$("mkForm");if(mf){$("mkType").onchange=()=>{const t=$("mkType").value,amt=t==="seeds"||t==="gems";$("mkVal").hidden=amt;$("mkAmt").hidden=!amt;$("mkVal").innerHTML=t==="fruit"?fruitOpts:tierOpts};
   mf.onsubmit=e=>{e.preventDefault();const c=$("mkCode").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,""),t=$("mkType").value,v=$("mkVal").value,a=Math.max(1,Math.floor(+$("mkAmt").value||0)),u=Math.max(1,Math.floor(+$("mkUses").value||1));
    if(!c){$("mkMsg").textContent="Give the code a name";return}
-   const label=t==="seeds"?"$"+fmt(a):t==="gems"?a+" Gems":t==="fruit"?fruitOf(v).n:`${RN[v]} ${t==="sword"?"sword":"equipment"}`,o={type:t,val:t==="fruit"?v:+v,amt:a,left:u,label};
+   const label=t==="seeds"?"$"+fmt(a):t==="gems"?a+" Gems":t==="fruit"?fruitOf(v).n:`${RN[v]} ${t==="sword"?"sword":t==="armor"?"armor":"equipment"}`,o={type:t,val:t==="fruit"?v:+v,amt:a,left:u,label};
    NET.createCode(c,o).then(()=>{AD.codes[c]=o;renderWin();$("mkMsg").textContent=`${c} made: ${label}, ${u} uses`}).catch(()=>$("mkMsg").textContent="Not allowed")}}}
 const en=$("enemy");
 en.addEventListener("pointerdown",e=>{e.preventDefault();const r=$("arena").getBoundingClientRect();tap(e.clientX-r.left-15,e.clientY-r.top-40)});
@@ -238,7 +250,10 @@ document.body.addEventListener("click",e=>{const t=e.target.closest("button");if
  if(d.open){openWin===d.open?closeWin():openW(d.open);return}
  if(t.id==="abil"){useAbility();return}
  if(d.go){travel(+d.go);return}
- if(d.eq){const g=byId(+d.eq);S[g.kind==="sword"?"sword":"equip"]=g.id}
+ if(d.st){shopTab=d.st;renderWin();return}
+ if(d.eq){const g=byId(+d.eq);S[g.kind]=g.id;if(g.kind==="armor")S.php=Math.min(S.php,maxP())}
+ else if(d.buy){const[kd,i]=d.buy.split(":"),n=+i,pr=shopPrice(n,kd);if(!canGo(n)||S.seeds<pr)return;S.seeds-=pr;const g2=mk(kd,shopTier(n),(kd==="sword"?SHOP_SW:SHOP_AR)[n]);toast(`Bought ${g2.name}!`);log(`Bought ${RN[g2.tier]} ${g2.name}`)}
+ else if(d.chest){const kd=d.chest,pr=chestPrice(kd);if(S.seeds<pr)return;S.seeds-=pr;const g2=mk(kd,rollTier(maxIsle()*2));toast(`${RN[g2.tier]} ${g2.name}!`);log(`${KIND[kd]} Chest: ${RN[g2.tier]} ${g2.name}`)}
  else if(d.en){const g=byId(+d.en),c=enchCost(g);if(S.seeds<c)return;S.seeds-=c;const low=g.ench.filter(x=>x.l<5);
   if(g.ench.length<3&&(Math.random()<.6||!low.length)){const ks=Object.keys(EN).filter(k=>!g.ench.some(x=>x.k===k)),pick=ks[Math.floor(Math.random()*ks.length)];g.ench.push({k:pick,l:1});log(`${g.name} got ${EN[pick]} I`)}
   else{const x=low[Math.floor(Math.random()*low.length)];x.l++;log(`${g.name}: ${EN[x.k]} ${ROMAN[x.l]}`)}}
@@ -270,14 +285,14 @@ setInterval(()=>{if(!playing){draw();return}const t=now(),h=ench("haste")+effAut
  if(h>0){S.hp-=clickDmg()*h/10*armor();if(S.hp<=0)kill()}
  if(isBoss()){if(!S.bossEnd)startBoss();
   if(isWB()&&enraged())S.hp=Math.min(maxHp(),S.hp+maxHp()*.001);
-  if(t>=S.nextHit){S.nextHit=t+2000;const d=maxP()*bossHitPct();S.php-=d;anim($("enemy"),"lunge");anim($("pl"),"ouch");pop("-"+Math.round(d),"ouch",null,$("arena").clientHeight*.2);const fl=$("flash");fl.classList.add("on");setTimeout(()=>fl.classList.remove("on"),60)}
+  if(t>=S.nextHit){S.nextHit=t+2000;const d=maxP()*bossHitPct()*(1-armDr(byId(S.armor)));S.php-=d;anim($("enemy"),"lunge");anim($("pl"),"ouch");pop("-"+Math.round(d),"ouch",null,$("arena").clientHeight*.2);const fl=$("flash");fl.classList.add("on");setTimeout(()=>fl.classList.remove("on"),60)}
   if(S.php<=0){S.php=maxP();S.hp=maxHp();startBoss();toast("YOU WERE DEFEATED");log(`${isl().boss} knocked you out!`)}
   else if(t>S.bossEnd&&S.hp>0){S.hp=maxHp();startBoss();toast(`${isl().boss} ESCAPED!`);log(`${isl().boss} escaped. Try again!`)}}
  else S.php=Math.min(maxP(),S.php+maxP()*.005);
- const key=S.isle+"-"+S.tgt+"-"+bossOpen()+"-"+isBoss()+"-"+enraged()+"-"+S.fruit+"-"+S.sword+"-"+S.fruits.length;if(key!==lastKey){lastKey=key;paintWorld();drawHot();drawTargets()}
+ const key=S.isle+"-"+S.tgt+"-"+bossOpen()+"-"+isBoss()+"-"+enraged()+"-"+S.fruit+"-"+S.sword+"-"+S.armor+"-"+S.fruits.length;if(key!==lastKey){lastKey=key;paintWorld();drawHot();drawTargets()}
  draw()},100);
 function load(d){S=Object.assign(fresh(),d&&d.seeds!==undefined?d:{});if(!ISL[S.isle])S.isle=0;if(!(S.tgt>=0&&S.tgt<=3))S.tgt=0;S.prog=S.prog||{};if(!S.boost)S.boost={money:0,dmg:0};for(const k of["elv","adm","players","role","codes","wave"])delete S[k];S.lvl=Math.min(MAXL,S.lvl);S.fruits=(S.fruits||[]).filter(fruitOf);if(S.fruit&&!fruitOf(S.fruit))S.fruit=null;S.used=S.used||[];S.gear=S.gear||[];
- if(!S.gear.length){const g=mk("sword",0);S.sword=g.id}if(isBoss()&&!bossOpen())S.tgt=0;if(!S.hp||S.hp>maxHp())S.hp=maxHp();if(!(S.php>0))S.php=maxP()}
+ if(!S.gear.length){const g=mk("sword",0,"Rusty Cutlass");S.sword=g.id}if(isBoss()&&!bossOpen())S.tgt=0;if(!S.hp||S.hp>maxHp())S.hp=maxHp();if(!(S.php>0))S.php=maxP()}
 const _openW=openW;openW=k=>{_openW(k);if(k==="admin")refreshAdmin();if(k==="leader")refreshBoard()};
 let pendingGifts=[],banned=false;
 NET.ev.global.on(g=>{const prev=G.sound;G=g;if(g.sound&&g.sound.at&&(!prev||prev.at!==g.sound.at)&&snow()-g.sound.at<8000&&started)sfx(g.sound.k);$("verT").textContent=G.update.ver;if(openWin==="admin"&&!(document.activeElement&&document.activeElement.closest("#wb form")))renderWin()});
