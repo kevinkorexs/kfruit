@@ -93,10 +93,10 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
 @keyframes elunge{40%{transform:translateX(-70%) rotate(-6deg)}}
 .pl.ouch .ch{animation:ouch .3s ease-out}
 @keyframes ouch{30%{transform:translateX(-10%) rotate(-8deg);filter:sepia(1) saturate(6) hue-rotate(-40deg)}}
-.enemy.die .ch{animation:die .28s ease-in forwards}
-@keyframes die{to{transform:rotate(80deg) translateY(10%);opacity:0}}
-.enemy.spawn .ch{animation:spawn .3s cubic-bezier(.3,1.6,.6,1)}
-@keyframes spawn{from{transform:scale(0)}}
+.enemy.die .ch{animation:die .14s ease-in forwards}
+@keyframes die{to{transform:rotate(25deg) translateY(6%);opacity:.2}}
+.enemy.spawn .ch{animation:spawn .18s ease-out}
+@keyframes spawn{from{transform:scale(.8);opacity:.5}}
 .tent{transform-box:fill-box;transform-origin:50% 0;animation:sway 1.4s ease-in-out infinite alternate}
 @keyframes sway{to{transform:rotate(9deg)}}
 .slash{position:absolute;z-index:3;width:44%;aspect-ratio:1;right:2%;bottom:14%;pointer-events:none;opacity:0}
