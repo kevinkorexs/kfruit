@@ -35,7 +35,7 @@
     "roles": {
       ".read": true,
       "$uid": {
-        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'owner' || (root.child('roles').child(auth.uid).val() === 'admin' && data.val() !== 'owner' && newData.val() !== 'owner' && $uid !== auth.uid) || ($uid === auth.uid && (auth.token.email === 'kevltn@kfruit.game' || auth.token.email === 'yuna@kfruit.game')))",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'owner' || (root.child('roles').child(auth.uid).val() === 'admin' && data.val() !== 'owner' && newData.val() !== 'owner' && $uid !== auth.uid) || ($uid === auth.uid && (auth.token.email === 'kev@kfruit.game' || auth.token.email === 'yuna@kfruit.game')))",
         ".validate": "newData.val() === 'admin' || newData.val() === 'owner'"
       }
     },

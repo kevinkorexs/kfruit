@@ -25,7 +25,7 @@ A pirate fruit clicker game.
 
 ## Owner
 
-The accounts named `kevltn` and `yuna` (set in `js/config.js` and in `database.rules.json`) become owners
+The accounts named `kev` and `yuna` (set in `js/config.js` and in `database.rules.json`) become owners
 the first time they log in. Make both accounts right away, before anyone else can take those names.
 
 ## Offline test mode
