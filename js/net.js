@@ -90,7 +90,7 @@ function FireNet() {
       if (!(await ref.get()).exists()) return { msg: "Invalid or expired code" };
       let got = null;
       const r = await ref.transaction(v => {
-        if (!v) return v;
+        if (!v) return;
         if (!(v.left > 0)) { got = null; return; }
         got = v; return Object.assign({}, v, { left: v.left - 1 });
       });
