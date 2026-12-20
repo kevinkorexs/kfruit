@@ -219,7 +219,7 @@ function drawPoll(){const el=$("poll"),tag=$("pollTag"),p=pollNow(),live=pollLiv
  tag.hidden=!(p&&live&&!show&&started);el.hidden=!show;if(!show){pollKey="";return}
  const voted=myVote()!==null,key=[p.id,live,voted,JSON.stringify(pollCounts())].join("|");
  if(key!==pollKey){pollKey=key;
-  el.innerHTML=`<div class="ph"><span class="pk o">POLL</span><span class="pt" id="pollT">${live?pollLeft():"Results"}</span><button class="b1 px" data-pollx="1" aria-label="Hide poll">✕</button></div><p class="pq">${esc(p.q)}</p>`+
+  el.innerHTML=`<div class="ph"><span class="pk o">POLL</span><span class="pt" id="pollT">${live?pollLeft():"Results"}</span><button class="b1 px" data-pollx="1" aria-label="Hide poll">X</button></div><p class="pq">${esc(p.q)}</p>`+
    (live&&!voted?`<div class="po">${p.opts.map((o,i)=>`<button class="b2" data-vote="${i}">${esc(o)}</button>`).join("")}</div><p class="pf">by ${esc(p.by||"an admin")} · tap to vote</p>`:pollBars())}
  else if(live){const t=$("pollT");if(t)t.textContent=pollLeft()}}
 $("poll").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const p=pollNow();if(!p)return;
