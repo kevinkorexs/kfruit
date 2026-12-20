@@ -174,6 +174,28 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
 .tag.kt::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);animation:ktshine 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.ktrays,.ktcoin,.kts,.ktbar::after,.ktspin,.free,.tag.kt::after,.fight.shake,.fight.shake2{animation:none}.kts{display:none}}
 </style>
+<style>
+.poll{position:absolute;left:50%;top:26%;transform:translateX(-50%);z-index:8;width:min(92%,420px);padding:10px 12px 12px;background:linear-gradient(#f7e6b8,#e9cf8e);color:#3b2210;border:4px solid var(--rim);border-radius:12px;box-shadow:0 5px 0 var(--rim),0 10px 24px rgba(0,0,0,.35);animation:pollin .35s cubic-bezier(.2,.9,.3,1.3)}
+.poll[hidden],.polltag[hidden]{display:none}
+.poll .ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.poll .pk{flex:none;font-size:13px;color:#fff;background:#d8301c;border:2px solid var(--rim);border-radius:6px;padding:0 6px}
+.poll .pt{flex:1;font-size:13px;text-align:right;color:#6b4a2e;font-variant-numeric:tabular-nums}
+.poll .px{flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:16px;line-height:1}
+.poll .pq{margin:0 0 8px;font-size:18px;font-weight:bold;line-height:1.25}
+:is(.poll,.pollres) .po{display:grid;gap:6px}
+.poll .po button{width:100%;min-height:40px}
+:is(.poll,.pollres) .pr{position:relative;overflow:hidden;min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:2px solid var(--rim);border-radius:8px;background:#fff3d2;font-size:15px}
+:is(.poll,.pollres) .pr i{position:absolute;inset:0 auto 0 0;background:rgba(63,217,74,.35);transition:width .5s ease-out}
+:is(.poll,.pollres) .pr.pwin i{background:rgba(255,200,60,.7)}
+:is(.poll,.pollres) .pr span,:is(.poll,.pollres) .pr b{position:relative}
+:is(.poll,.pollres) .pr.me span::after{content:" (your vote)";font-size:12px;color:#6b4a2e}
+:is(.poll,.pollres) .pf{margin:8px 0 0;font-size:13px;color:#6b4a2e;text-align:center}
+.polltag{cursor:pointer;color:#fff;animation:pollpulse 1.4s ease-in-out infinite}
+.pollres{margin:6px 0}
+@keyframes pollin{from{transform:translateX(-50%) scale(.6);opacity:0}}
+@keyframes pollpulse{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.poll,.polltag{animation:none}}
+</style>
 <div class="game">
 <div class="arena" id="arena">
  <div class="sky" id="sky"></div><div class="sun" id="sun"></div><div class="cloud"></div>
@@ -189,11 +211,11 @@ input,select{font:16px "Special Elite",monospace;color:#fff;background:#1c120a;b
   <div class="ehp"><i id="ehpb"></i><span class="o" id="ehp"></span></div>
   <div class="tag o" id="bossTag" hidden></div>
   <div class="tgts" id="tgts"></div>
-  <div class="tags"><div class="tag o boost" id="boostTag" hidden></div><div class="tag o kt" id="ktTag" hidden>PIRATE TOKEN</div></div>
+  <div class="tags"><div class="tag o boost" id="boostTag" hidden></div><div class="tag o kt" id="ktTag" hidden>PIRATE TOKEN</div><button class="tag o polltag" id="pollTag" hidden>POLL</button></div>
  </div>
  <button class="spawn" id="spawn" hidden aria-label="Grab the fruit"></button>
  <div class="flash" id="flash"></div>
- <div class="ann o" id="ann" hidden></div><div class="timer o" id="timer" hidden></div>
+ <div class="ann o" id="ann" hidden></div><div class="poll" id="poll" hidden></div><div class="timer o" id="timer" hidden></div>
  <div class="toast o" id="toast"></div>
 </div>
 

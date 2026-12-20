@@ -187,7 +187,7 @@ function draw(){const T=isl(),Wd=WORLDS[T.w];
  $("isle").textContent=T.n;$("world").textContent=`World ${T.w+1}: ${Wd.n} · `+(bossOpen()?"Boss unlocked":`Boss in ${10-(S.prog[S.isle]||0)} kills`);
  const bt=$("bossTag");bt.hidden=!isBoss();if(isBoss()){bt.textContent=(isWB()?"WORLD BOSS":"BOSS")+(enraged()?" · ENRAGED":"")+` · ${Math.max(0,Math.ceil((S.bossEnd-now())/1000))}s`;bt.classList.toggle("rage",enraged())}
  const bo=G.boost,bt2=$("boostTag");bt2.hidden=!(bo.until>snow());if(!bt2.hidden){const q=Math.ceil((bo.until-snow())/1000);bt2.textContent=`x${bo.x} BOOST ${Math.floor(q/60)}:${String(q%60).padStart(2,"0")}`}
- $("ktTag").hidden=!S.kt;const an=$("ann"),sa=G.ann&&snow()-G.ann.at<10000;an.hidden=!sa;if(sa)an.textContent=G.ann.t;
+ drawPoll();$("ktTag").hidden=!S.kt;const an=$("ann"),sa=G.ann&&snow()-G.ann.at<10000;an.hidden=!sa;if(sa)an.textContent=G.ann.t;
  $("arena").classList.toggle("party",G.party>snow());const tm=$("timer"),tl=G.timer-snow();tm.hidden=!(G.timer&&tl>0);if(!tm.hidden)tm.textContent=Math.ceil(tl/1000);
  if(S.lvl>=MAXL){$("xpt").textContent="MAX LEVEL";$("xpb").style.width="100%"}
  const f=S.fruit&&fruitOf(S.fruit),a=$("abil");if(f&&a){const left=Math.max(0,S.cdUntil-now());$("abilcd").style.height=(left/(f.cd*1000)*100)+"%";a.disabled=left>0}}
@@ -205,6 +205,28 @@ function applyGift(g){if(!g||!S)return;
  else if(g.type==="fruit"&&fruitOf(g.val))S.fruits.push(g.val);else if(g.type==="sword"||g.type==="equip"||g.type==="armor")mk(g.type,Math.min(TOP,Math.max(0,+g.val||0)));
  else if(g.type==="level"){S.lvl=Math.min(MAXL,Math.max(1,Math.floor(+g.amt||1)));S.xp=0;S.php=maxP()}else if(g.type==="kt"){const was=S.kt;S.kt=!!g.val;if(S.kt&&!was)ktReveal(g.from)}else return;
  const m=(g.from?g.from+" gave you ":"You got ")+giftLabel(g);toast(m);log(m);save();if(openWin)renderWin();drawHot();draw()}
+
+let pollVotes={},pollFor=null,pollOff=null,pollHide=null,pollKey="";
+const pollNow=()=>G.poll&&G.poll.id&&Array.isArray(G.poll.opts)?G.poll:null;
+const pollLive=()=>{const p=pollNow();return !!p&&p.until>snow()};
+function pollWatch(){const p=pollNow(),id=p?p.id:null;if(id===pollFor)return;if(pollOff){pollOff();pollOff=null}pollFor=id;pollVotes={};if(id&&NET.onVotes)pollOff=NET.onVotes(id,v=>{if(pollFor===id){pollVotes=v||{};pollKey="";drawPoll();if(openWin==="admin"&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.closest("#wb")))renderWin()}})}
+function pollCounts(){const p=pollNow(),c=p?p.opts.map(()=>0):[];for(const v of Object.values(pollVotes))if(c[v]!==undefined)c[v]++;return c}
+const myVote=()=>NET.me&&pollVotes[NET.me.uid]!==undefined?pollVotes[NET.me.uid]:null;
+function pollBars(cls){const p=pollNow(),c=pollCounts(),tot=c.reduce((a,b)=>a+b,0),mx=Math.max(...c),mine=myVote(),done=!pollLive();
+ return `<div class="po ${cls||""}">${p.opts.map((o,i)=>{const pc=tot?Math.round(c[i]/tot*100):0;return `<div class="pr${mine===i?" me":""}${done&&tot&&c[i]===mx?" pwin":""}"><i style="width:${pc}%"></i><span>${esc(o)}</span><b>${pc}% · ${c[i]}</b></div>`}).join("")}</div><p class="pf">${tot} vote${tot===1?"":"s"}${done?" · poll ended":""}</p>`}
+const pollLeft=()=>{const q=Math.max(0,Math.ceil((pollNow().until-snow())/1000));return `${Math.floor(q/60)}:${String(q%60).padStart(2,"0")} left`};
+function drawPoll(){const el=$("poll"),tag=$("pollTag"),p=pollNow(),live=pollLive(),recent=p&&!live&&snow()-p.until<15000,show=!!p&&(live||recent)&&started&&pollHide!==p.id+(live?"":"-end");
+ tag.hidden=!(p&&live&&!show&&started);el.hidden=!show;if(!show){pollKey="";return}
+ const voted=myVote()!==null,key=[p.id,live,voted,JSON.stringify(pollCounts())].join("|");
+ if(key!==pollKey){pollKey=key;
+  el.innerHTML=`<div class="ph"><span class="pk o">POLL</span><span class="pt" id="pollT">${live?pollLeft():"Results"}</span><button class="b1 px" data-pollx="1" aria-label="Hide poll">✕</button></div><p class="pq">${esc(p.q)}</p>`+
+   (live&&!voted?`<div class="po">${p.opts.map((o,i)=>`<button class="b2" data-vote="${i}">${esc(o)}</button>`).join("")}</div><p class="pf">by ${esc(p.by||"an admin")} · tap to vote</p>`:pollBars())}
+ else if(live){const t=$("pollT");if(t)t.textContent=pollLeft()}}
+$("poll").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const p=pollNow();if(!p)return;
+ if(b.dataset.pollx){pollHide=p.id+(pollLive()?"":"-end");drawPoll();return}
+ if(b.dataset.vote!==undefined&&pollLive()&&myVote()===null){const i=+b.dataset.vote;for(const x of $("poll").querySelectorAll("[data-vote]"))x.disabled=true;
+  NET.vote(p.id,i).then(()=>{if(NET.online){pollVotes=Object.assign({},pollVotes,{[NET.me.uid]:i});pollKey="";drawPoll()}toast("VOTE COUNTED!")}).catch(()=>{toast("Couldn't vote");pollKey="";drawPoll()})}});
+$("pollTag").onclick=e=>{e.stopPropagation();pollHide=null;pollKey="";drawPoll()};
 function refreshAdmin(){if(!staff())return;Promise.all([NET.players(),NET.codes()]).then(([p,c])=>{AD.players=p;AD.codes=c||{};if(openWin==="admin")renderWin()}).catch(()=>toast("Admin load failed"))}
 function refreshBoard(){NET.leaderboard().then(b=>{AD.board=b;if(openWin==="leader")renderWin()}).catch(()=>{})}
 function prow(p){const own=p.role==="owner",me=NET.me&&p.uid===NET.me.uid,shown=pinShow.has(p.uid);
@@ -213,6 +235,7 @@ function adminHTML(){const bo=G.boost,on=bo.until>snow(),q=AD.q.toLowerCase(),li
  const targets=`<option value="${esc(NET.me.uid)}">Me (${esc(NET.me.name)})</option>`+AD.players.filter(p=>p.uid!==NET.me.uid).map(p=>`<option value="${esc(p.uid)}">${esc(p.name)}</option>`).join("");
  return `<p class="note">You're ${isOwner()?"the owner":"an admin"}${NET.online?"":" (offline test mode: only this device)"}.</p>
  <form class="sec" id="annForm"><h3>Announcement</h3><input id="annIn" maxlength="80" placeholder="Message for everyone" autocomplete="off" aria-label="Announcement"><button class="b2">Send to everyone</button></form>
+ <div class="sec" id="pollSec"><h3>Poll for everyone</h3>${pollLive()?`<p class="note"><b>${esc(pollNow().q)}</b> · ${pollLeft()}</p><div class="pollres">${pollBars()}</div><button class="b3" data-act="pollend">End poll now</button>`:`${pollNow()&&snow()-pollNow().until<864e5?`<p class="note">Last poll: <b>${esc(pollNow().q)}</b></p><div class="pollres">${pollBars()}</div>`:""}<form id="pollForm"><input id="plQ" maxlength="80" placeholder="Question, e.g. Which fruit should we add next?" autocomplete="off" aria-label="Poll question">${[1,2,3,4].map(i=>`<input id="plO${i}" maxlength="30" placeholder="Option ${i}${i>2?" (optional)":""}" autocomplete="off" aria-label="Option ${i}">`).join("")}<select id="plM" aria-label="Poll length">${[1,2,5,10,30,60].map(m=>`<option value="${m}"${m===5?" selected":""}>${m} min</option>`).join("")}</select><button class="b2">Start poll</button><div class="msg" id="plMsg" aria-live="polite"></div></form>`}</div>
  <div class="sec"><h3>Click boost for everyone${on?` · x${bo.x} active`:""}</h3><div class="row"><select id="boX" style="flex:1" aria-label="Boost size">${[2,3,5,10,15,20,25,30].map(x=>`<option value="${x}">x${x}</option>`).join("")}</select><select id="boM" style="flex:1" aria-label="Boost length">${[1,5,10,30,60].map(m=>`<option value="${m}">${m} min</option>`).join("")}</select></div><button class="b2" data-act="boost">Start boost</button>${on?'<button class="b1" data-act="boostoff">End boost</button>':""}</div>
  <form class="sec" id="giftForm"><h3>Give to a player</h3><select id="gfTo" aria-label="Player">${targets}</select><select id="gfType" aria-label="Gift type"><option value="money">Money</option><option value="gems">Gems</option><option value="fruit">Fruit</option><option value="sword">Sword</option><option value="armor">Armor</option><option value="equip">Equipment</option><option value="level">Set level</option><option value="kt1">Pirate Token</option><option value="kt0">Remove Pirate Token</option></select><input id="gfAmt" type="number" min="1" value="100000" aria-label="Amount"><select id="gfFruit" hidden aria-label="Fruit">${fruitOpts}</select><select id="gfTier" hidden aria-label="Rarity">${tierOpts}</select><button class="b2">Send gift</button><div class="msg" id="gfMsg" aria-live="polite"></div></form>
  <form class="sec" id="mkForm"><h3>Make a code</h3><input id="mkCode" placeholder="Code name, e.g. FREEFRUIT" autocomplete="off" aria-label="Code name"><select id="mkType" aria-label="Reward"><option value="fruit">Fruit</option><option value="sword">Sword</option><option value="armor">Armor</option><option value="equip">Equipment</option><option value="seeds">Money</option><option value="gems">Gems</option></select><select id="mkVal" aria-label="Reward item">${fruitOpts}</select><input id="mkAmt" type="number" min="1" value="1000" hidden aria-label="Amount"><input id="mkUses" type="number" min="1" value="100" aria-label="Max uses" placeholder="Max uses"><button class="b2">Create code</button><div class="msg" id="mkMsg" aria-live="polite"></div></form>
@@ -249,6 +272,10 @@ function renderWin(){const k=openWin,wb=$("wb");if(!k)return;let h="";
 function bindWin(){
  const lf=$("loginForm");if(lf)lf.onsubmit=e=>{e.preventDefault();if(NET.ownerLogin&&NET.ownerLogin($("loginIn").value)){toast("WELCOME, OWNER");refreshAdmin();renderWin()}else $("loginMsg").textContent="Wrong code"};
  const af=$("annForm");if(af)af.onsubmit=e=>{e.preventDefault();const t=$("annIn").value.trim();if(!t)return;NET.setGlobal("ann",{t,at:snow(),by:NET.me.name}).catch(()=>toast("Not allowed"));closeWin()};
+ const plf=$("pollForm");if(plf)plf.onsubmit=e=>{e.preventDefault();const q=$("plQ").value.trim(),opts=[1,2,3,4].map(i=>$("plO"+i).value.trim()).filter(Boolean),msg=$("plMsg");msg.style.color="#ff7a7a";
+  if(!q){msg.textContent="Write a question";return}if(opts.length<2){msg.textContent="Give at least 2 options";return}if(new Set(opts.map(o=>o.toLowerCase())).size<opts.length){msg.textContent="Options must be different";return}
+  const p={id:"p"+snow().toString(36)+Math.random().toString(36).slice(2,6),q,opts,until:snow()+(+$("plM").value||5)*6e4,by:NET.me.name};
+  NET.setGlobal("poll",p).then(()=>{pollHide=null;toast("POLL STARTED!");renderWin()}).catch(()=>{msg.textContent="Not allowed"})};
  const rf=$("resetForm");if(rf)rf.onsubmit=e=>{e.preventDefault();if($("resetIn").value.trim()!=="RESET"){$("resetMsg").textContent="Type RESET exactly to confirm";$("resetMsg").style.color="#ff7a7a";return}NET.resetAll(snow()).then(()=>{toast("EVERYONE WAS RESET")}).catch(()=>{$("resetMsg").textContent="Not allowed";$("resetMsg").style.color="#ff7a7a"})};
  const uf=$("updForm");if(uf)uf.onsubmit=e=>{e.preventDefault();NET.setGlobal("update",{ver:$("updV").value.trim()||G.update.ver,text:$("updT").value.trim()||G.update.text}).then(()=>$("updMsg").textContent="Saved! Players see it next time they press Play.").catch(()=>$("updMsg").textContent="Not allowed")};
  const ps=$("pSearch");if(ps)ps.oninput=()=>{AD.q=ps.value.trim();const pos=ps.selectionStart;renderWin();const n=$("pSearch");n.focus();n.setSelectionRange(pos,pos)};
@@ -300,6 +327,7 @@ document.body.addEventListener("click",e=>{const t=e.target.closest("button");if
  else if(d.act&&staff()){const P=AD.players.find(x=>x.uid===d.id),done=p=>p.then(refreshAdmin).catch(()=>toast("Not allowed"));
   if(d.act==="logout"){NET.logout();closeWin();return}
   if(d.act==="boost"){NET.setGlobal("boost",{x:+$("boX").value,until:snow()+$("boM").value*6e4}).catch(()=>toast("Not allowed"));toast(`x${$("boX").value} BOOST FOR EVERYONE!`);return}
+  if(d.act==="pollend"){const p=pollNow();if(p)NET.setGlobal("poll",Object.assign({},p,{until:snow()})).then(()=>renderWin()).catch(()=>toast("Not allowed"));return}
   if(d.act==="boostoff"){NET.setGlobal("boost",{x:1,until:0}).catch(()=>toast("Not allowed"));return}
   if(d.act==="party"){NET.setGlobal("party",G.party>snow()?0:snow()+6e4).catch(()=>toast("Not allowed"));return}
   if(d.act==="timer"){NET.setGlobal("timer",snow()+Math.min(600,Math.max(3,+$("tmS").value||10))*1000).catch(()=>toast("Not allowed"));closeWin();return}
@@ -334,7 +362,7 @@ function load(d){if(d&&(d.v!==SAVE_VER||(G.reset&&d.resetSeen!==G.reset)))d=null
  if(isBoss()&&!bossOpen())S.tgt=0;if(!S.hp||S.hp>maxHp())S.hp=maxHp();if(!(S.php>0))S.php=maxP()}
 const _openW=openW;openW=k=>{_openW(k);if(k==="admin")refreshAdmin();if(k==="leader")refreshBoard()};
 let pendingGifts=[],banned=false;
-NET.ev.global.on(g=>{const prev=G.sound,prevReset=G.reset;G=g;if(started&&g.reset&&g.reset!==prevReset&&S.resetSeen!==g.reset){load(null);lastKey="";closeWin();paintWorld();drawHot();draw();save();toast("THE SEAS WERE RESET!");log("An owner reset everyone. Fresh start!")}if(g.sound&&g.sound.at&&(!prev||prev.at!==g.sound.at)&&snow()-g.sound.at<8000&&started)sfx(g.sound.k);$("verT").textContent=G.update.ver;if(openWin==="admin"&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.closest("#wb")))renderWin()});
+NET.ev.global.on(g=>{const prev=G.sound,prevReset=G.reset;G=g;pollWatch();pollKey="";drawPoll();if(started&&g.reset&&g.reset!==prevReset&&S.resetSeen!==g.reset){load(null);lastKey="";closeWin();paintWorld();drawHot();draw();save();toast("THE SEAS WERE RESET!");log("An owner reset everyone. Fresh start!")}if(g.sound&&g.sound.at&&(!prev||prev.at!==g.sound.at)&&snow()-g.sound.at<8000&&started)sfx(g.sound.k);$("verT").textContent=G.update.ver;if(openWin==="admin"&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.closest("#wb")))renderWin()});
 NET.ev.gift.on(g=>{if(started)applyGift(g);else pendingGifts.push(g)});
 NET.ev.ban.on(b=>{banned=b;$("banned").hidden=!b;if(b){playing=false;closeWin()}});
 NET.ev.role.on(()=>{$("adminBtn").hidden=NET.online&&!staff();if(openWin==="admin"){refreshAdmin();renderWin()}});

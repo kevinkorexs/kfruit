@@ -64,6 +64,17 @@
       }
     },
 
+    "votes": {
+      ".read": "auth != null",
+      "$poll": {
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'admin')",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('global').child('poll').child('id').val() === $poll && root.child('global').child('poll').child('until').val() > now && !root.child('bans').child(auth.uid).exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < root.child('global').child('poll').child('opts').numChildren()"
+        }
+      }
+    },
+
     "gifts": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

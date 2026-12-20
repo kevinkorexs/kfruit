@@ -1,7 +1,7 @@
 (() => {
 const CFG = window.KF_CONFIG || {};
 const DOMAIN = "kfruit.game";
-const DEF_GLOBAL = {ann:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"1.0",text:"Worlds, bosses that fight back, 42 fruits, 100 rarities and levels up to 3000!"}};
+const DEF_GLOBAL = {ann:null,poll:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"1.0",text:"Worlds, bosses that fight back, 42 fruits, 100 rarities and levels up to 3000!"}};
 const clean = n => String(n || "").trim().toLowerCase();
 const validName = n => /^[a-z0-9_]{3,16}$/.test(n);
 const validPin = p => /^\d{4}$/.test(p);
@@ -103,6 +103,8 @@ function FireNet() {
   N.setGlobal = (k, v) => db.ref("global/" + k).set(v);
   N.resetAll = async t => { await db.ref("players").remove(); await db.ref("global/reset").set(t); };
   N.gift = (uid, g) => db.ref("gifts/" + uid).push(g);
+  N.vote = (id, i) => db.ref("votes/" + id + "/" + N.me.uid).set(i);
+  N.onVotes = (id, cb) => { const ref = db.ref("votes/" + id), f = s => cb(s.val() || {}); ref.on("value", f, () => cb({})); return () => ref.off("value", f); };
   return N;
 }
 
@@ -145,6 +147,17 @@ function LocalNet() {
   N.setGlobal = async (k, v) => { D.global[k] = v; put(); pubG(); };
   N.resetAll = async t => { Object.keys(D.players).filter(u => !u.startsWith("sample")).forEach(u => delete D.players[u]); D.redeemed = {}; D.global.reset = t; put(); pubG(); };
   N.gift = async (u, g) => { if (u === "local") N.ev.gift.emit(g); };
+  const voteCbs = {};
+  N.vote = async (id, i) => {
+    D.votes = D.votes || {};
+    const v = D.votes[id] = D.votes[id] || {};
+    if (v.local !== undefined) throw new Error("already voted");
+    v.local = i;
+    // offline test mode: the sample players vote too, so the bars have something to show
+    Object.keys(D.players).filter(u => u.startsWith("sample")).forEach((u, k) => { if (v[u] === undefined) v[u] = (i + k + 1) % 2; });
+    put(); (voteCbs[id] || []).forEach(f => f(Object.assign({}, v)));
+  };
+  N.onVotes = (id, cb) => { (voteCbs[id] = voteCbs[id] || []).push(cb); setTimeout(() => cb(Object.assign({}, (D.votes || {})[id] || {}))); return () => { voteCbs[id] = (voteCbs[id] || []).filter(f => f !== cb); }; };
   return N;
 }
 
