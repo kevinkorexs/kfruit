@@ -552,7 +552,16 @@ function bindWin(){
    adm(NET.createCode(c,o),`made code ${c}: ${label}`).then(ok=>{if(ok){AD.codes[c]=o;$("mkCode").value="";renderWin()}msg(ok?`${c} made: ${label}, ${u} uses`:"Not allowed")})}}}
 $("spawn").onclick=()=>{if(!spawnFruit||$("spawn").hidden)return;gotFruit(spawnFruit.id);$("spawn").hidden=true;S.nextSpawn=now()+6e4*(8+Math.random()*4);toast(`You got ${spawnFruit.n}!`);log(`Found a ${spawnFruit.n} on the island`);save();drawHot();if(openWin)renderWin()};
 const en=$("enemy");
-en.addEventListener("pointerdown",e=>{e.preventDefault();const r=$("arena").getBoundingClientRect();tap(e.clientX-r.left-15,e.clientY-r.top-40)});
+// touch: hold the enemy to keep hitting fast
+const HOLD_WAIT=220, HOLD_EVERY=70;let hold=null;
+const tapAt=(x,y)=>{const r=$("arena").getBoundingClientRect();tap(x-r.left-15,y-r.top-40)};
+function holdStop(e){if(!hold||(e&&e.pointerId!==undefined&&e.pointerId!==hold.id))return;clearTimeout(hold.t);clearInterval(hold.t);hold=null;en.classList.remove("holding")}
+en.addEventListener("pointerdown",e=>{e.preventDefault();tapAt(e.clientX,e.clientY);if(e.pointerType==="mouse"||hold)return;
+ const h=hold={id:e.pointerId,x:e.clientX,y:e.clientY,t:0};try{en.setPointerCapture(e.pointerId)}catch(err){}
+ h.t=setTimeout(()=>{en.classList.add("holding");h.t=setInterval(()=>{if(!playing||openWin||document.hidden){holdStop();return}tapAt(h.x+Math.random()*30-15,h.y+Math.random()*30-15)},HOLD_EVERY)},HOLD_WAIT)});
+en.addEventListener("pointermove",e=>{if(hold&&e.pointerId===hold.id){hold.x=e.clientX;hold.y=e.clientY}});
+for(const n of["pointerup","pointercancel"])addEventListener(n,holdStop);
+en.addEventListener("lostpointercapture",holdStop);en.addEventListener("contextmenu",e=>e.preventDefault());addEventListener("blur",()=>holdStop());
 en.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap()}});
 $("close").onclick=closeWin;$("veil").addEventListener("click",e=>{if(e.target===$("veil"))closeWin()});
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeWin();return}
