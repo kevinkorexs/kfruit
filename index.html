@@ -41,7 +41,6 @@ input,select{font:16px "Courier Prime",monospace;color:#fff;background:#1c120a;b
 .tg.boss.on{box-shadow:0 0 0 3px var(--gold1)}
 .tg.lock{opacity:.55}
 .stabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.enemy.big{height:118%;flex-basis:54%;max-width:54%}
 .lg{display:grid;gap:8px;width:min(100%,320px)}
 .lg[hidden],#who[hidden],.ib[hidden]{display:none}
 .lg input{background:#fff8e6;color:#3b2210;font-size:18px}
@@ -52,7 +51,7 @@ input,select{font:16px "Courier Prime",monospace;color:#fff;background:#1c120a;b
 .fight{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(100%,700px)}
 .banner{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(calc(100% - 20px),760px)}
 .isle{width:min(92%,640px)!important}
-@media(min-width:900px){.fight{height:min(52%,360px)}.hud{padding-bottom:14px}.banner .n{font-size:36px}.tg{min-height:48px;font-size:14px}.tg small{font-size:12px}.win{width:min(100%,640px)}}
+@media(min-width:900px){.hud{padding-bottom:14px}.banner .n{font-size:36px}.tg{min-height:48px;font-size:14px}.tg small{font-size:12px}.win{width:min(100%,640px)}}
 .keys{font-size:12px;color:#d9c2a0;opacity:.8}
 @media(max-width:899px){.keys{display:none}}
 .icw{display:grid;place-items:center;width:100%;height:100%}
@@ -82,8 +81,12 @@ input,select{font:16px "Courier Prime",monospace;color:#fff;background:#1c120a;b
 .sun{position:absolute;right:10%;top:16%;width:60px;height:60px;border-radius:50%;background:#fff3a0;box-shadow:0 0 40px #fff3a0}
 .cloud{position:absolute;left:8%;top:22%;width:90px;height:26px;border-radius:20px;background:#fff;opacity:.85;box-shadow:130px 34px 0 -4px #fff,60px -14px 0 -6px #fff}
 .isle{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(88%,520px);height:76px;border-radius:50%;border:4px solid var(--edge)}
-.fight{position:absolute;left:0;right:0;bottom:7%;height:min(46%,300px);z-index:2;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4%}
-.pl,.enemy{position:relative;height:100%;flex:0 0 46%;max-width:46%;min-width:0}
+.fight{position:absolute;left:0;right:0;bottom:7%;height:var(--fh);z-index:2;display:flex;justify-content:space-between;align-items:flex-end;padding:0 3%}
+.arena{container-type:size}
+.fight{--fh:max(150px,min(52cqh,57cqw,370px))}
+.pl,.enemy{position:relative;flex:none;height:var(--fh);width:calc(var(--fh)*.8);min-width:0}
+.enemy.big{height:calc(var(--fh)*1.14);width:calc(var(--fh)*.912);margin-left:calc(var(--fh)*-.112)}
+button.enemy:active:not([disabled]){transform:none}
 .enemy{border:0;background:none;padding:0;min-height:0;-webkit-text-stroke:0;cursor:pointer}
 .enemy:focus-visible{outline:3px solid var(--gold)}
 .bob{width:100%;height:100%;animation:bob 1.6s ease-in-out infinite}
@@ -97,15 +100,13 @@ input,select{font:16px "Courier Prime",monospace;color:#fff;background:#1c120a;b
 @keyframes lunge{35%{transform:translateX(38%) rotate(6deg)}}
 @keyframes swing{0%{transform:rotate(-80deg)}40%{transform:rotate(75deg)}100%{transform:rotate(-20deg)}}
 .enemy.hurt .ch{animation:hurt .22s ease-out}
-@keyframes hurt{30%{transform:translateX(10%) rotate(-8deg) scale(.95);filter:brightness(2.2) saturate(.3)}}
+@keyframes hurt{30%{transform:translateX(10%) rotate(-8deg);filter:brightness(2.2) saturate(.3)}}
 .enemy.lunge .ch{animation:elunge .35s ease-in-out}
 @keyframes elunge{40%{transform:translateX(-70%) rotate(-6deg)}}
 .pl.ouch .ch{animation:ouch .3s ease-out}
 @keyframes ouch{30%{transform:translateX(-10%) rotate(-8deg);filter:sepia(1) saturate(6) hue-rotate(-40deg)}}
-.enemy.die .ch{animation:die .14s ease-in forwards}
-@keyframes die{to{transform:rotate(25deg) translateY(6%);opacity:.2}}
-.enemy.spawn .ch{animation:spawn .18s ease-out}
-@keyframes spawn{from{transform:scale(.8);opacity:.5}}
+.enemy.arrive .ch{animation:arrive .18s ease-out}
+@keyframes arrive{from{transform:translateX(14%);opacity:.8}}
 .tent{transform-box:fill-box;transform-origin:50% 0;animation:sway 1.4s ease-in-out infinite alternate}
 @keyframes sway{to{transform:rotate(9deg)}}
 .slash{position:absolute;z-index:3;width:44%;aspect-ratio:1;right:2%;bottom:14%;pointer-events:none;opacity:0}
@@ -212,6 +213,7 @@ input,select{font:16px "Courier Prime",monospace;color:#fff;background:#1c120a;b
  <svg class="ship" style="top:calc(53% - 42px)" viewBox="0 0 70 50"><path d="M5 38 H65 L58 48 H12Z" fill="#1a1410"/><rect x="33" y="4" width="3" height="34" fill="#1a1410"/><path d="M36 6 L56 20 L36 30Z M33 8 L14 22 L33 32Z" fill="#2a221c"/></svg>
  <div class="isle" id="isleShape"></div>
  <svg class="palm" id="palm" style="left:calc(50% - min(44%,310px));bottom:calc(9% + 40px)" viewBox="0 0 90 140"><path d="M44 140 Q38 90 50 40" stroke="#120a04" stroke-width="12" fill="none"/><path d="M44 140 Q38 90 50 40" stroke="#8a5a2a" stroke-width="7" fill="none"/><g fill="#3fae3f" stroke="#120a04" stroke-width="3"><path d="M50 40 Q20 20 2 42 Q26 30 50 44Z"/><path d="M50 40 Q82 18 90 44 Q70 30 50 44Z"/><path d="M50 40 Q40 6 14 6 Q38 16 48 42Z"/><path d="M50 40 Q66 4 86 12 Q62 18 52 42Z"/></g><circle cx="46" cy="46" r="5" fill="#6b3d10" stroke="#120a04" stroke-width="2"/><circle cx="54" cy="47" r="5" fill="#6b3d10" stroke="#120a04" stroke-width="2"/></svg>
+ <div class="petrow" id="petrow"></div><div class="combo o" id="combo" hidden></div>
  <div class="fight"><div class="pl" id="pl"><div class="bob"><div class="ch" id="plsvg"></div></div></div><button class="enemy" id="enemy" aria-label="Hit the enemy"><div class="bob"><div class="ch" id="ensvg"></div></div></button></div>
  <svg class="slash" id="slash" viewBox="0 0 100 100"><path d="M10 80 Q40 10 92 18 Q50 30 18 84Z" fill="currentColor" stroke="#fff" stroke-width="2"/></svg>
  <div class="banner">
@@ -220,7 +222,7 @@ input,select{font:16px "Courier Prime",monospace;color:#fff;background:#1c120a;b
   <div class="ehp"><i id="ehpb"></i><span class="o" id="ehp"></span></div>
   <div class="tag o" id="bossTag" hidden></div>
   <div class="tgts" id="tgts"></div>
-  <div class="tags"><div class="tag o boost" id="boostTag" hidden></div><div class="tag o kt" id="ktTag" hidden>PIRATE TOKEN</div><button class="tag o polltag" id="pollTag" hidden>POLL</button></div>
+  <div class="tags"><div class="tag o boost" id="boostTag" hidden></div><div class="tag o kt" id="ktTag" hidden>PIRATE TOKEN</div><div class="tag o rbt" id="rbTag" hidden></div><button class="tag o polltag" id="pollTag" hidden>POLL</button></div>
  </div>
  <button class="spawn" id="spawn" hidden aria-label="Grab the fruit"></button>
  <div class="flash" id="flash"></div>
@@ -397,12 +399,52 @@ input,select{background:#fff8e6;color:#3b2210;border:3px solid var(--rim)}
 .sub{font-size:16px;color:#fff3d2;margin:0}
 .start{font-size:30px!important;padding:6px 56px;min-height:66px;animation:pulse .8s infinite alternate}
 @media(max-width:430px){.ib{width:41px;height:41px}.ib .gi{width:25px;height:25px}.ib .icw{width:30px;height:30px}.icons{gap:6px}}
+.petrow{position:absolute;z-index:2;left:max(2%,calc(50% - 345px));bottom:calc(7% + max(150px,min(52cqh,57cqw,370px))*.98);display:flex;gap:4px;pointer-events:none}
+.pet{width:clamp(38px,11cqw,66px);animation:petfly 1.8s ease-in-out infinite alternate}
+.pet:nth-child(2){animation-delay:-.7s;margin-top:-10px}.pet:nth-child(3){animation-delay:-1.3s}
+.pet svg,.petp svg,.eggi svg,.cwp svg,.hbox svg{width:100%;height:100%;display:block}
+@keyframes petfly{to{transform:translateY(-9px)}}
+.combo{position:absolute;z-index:4;right:max(4%,calc(50% - 320px));bottom:calc(7% + max(150px,min(52cqh,57cqw,370px))*.98);font-size:34px;line-height:.9;color:var(--gold1);text-align:right;pointer-events:none}
+@container (max-height:470px){.petrow{bottom:2%;left:50%;transform:translateX(-50%)}.pet{width:40px}.combo{bottom:1%;font-size:28px}}
+.combo small{display:block;font-size:14px;color:#fff}.combo[hidden]{display:none}
+.dmg.crew{font-size:18px;color:#8fe3ff}
+.tag.rbt{background:#6a2bd9}
+.arena.raid .sky{filter:hue-rotate(150deg) saturate(1.3) brightness(.65)}
+.ib{position:relative}.ib.xtra{display:none}
+.ib.dot::after{content:"";position:absolute;right:-5px;top:-5px;width:14px;height:14px;border-radius:50%;background:#ff3030;border:3px solid #fff}
+@media(min-width:900px){.ib.xtra{display:grid}.ib.xtra[hidden],.ib.more{display:none}.icons{flex-wrap:nowrap;gap:13px}}
+.stabs.two{grid-template-columns:1fr 1fr}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.ix{display:grid;justify-items:center;gap:2px;font-size:13px;text-align:center}
+.ix.no .fruit,.pc.no .petp{filter:brightness(0) opacity(.35)}
+.eggs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.egg{justify-items:center;text-align:center;align-content:start}.eggi{width:84px;height:84px}
+.petp{width:72px;height:72px;justify-self:center}
+.cwp{flex:none;width:58px;height:72px}.cwt{flex:1}.cwb{flex:none;justify-content:flex-end}
+.moreg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.moreg button{display:grid;justify-items:center;gap:4px;padding:10px 6px}.mi{width:42px;height:42px;display:grid;place-items:center}.mi .gi{width:36px;height:36px}
+.ctr{text-align:center;justify-items:center}.ctr .qbar{width:100%}
+.big{margin:0;font-size:24px;font-weight:700}
+.rbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ttl{background:#6a2bd9;color:#fff;border-radius:5px;padding:1px 7px;font-size:13px}
+.lb{padding:4px 6px;border-radius:6px}.lb.me{background:#ffe07a}
+.hatch{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:10px;background:rgba(10,20,30,.86);overflow:hidden;text-align:center;padding:16px}
+.hatch .ktrays{animation-delay:.8s}
+.hbox{position:relative;width:min(52vw,220px);aspect-ratio:1}
+.hegg,.hpet{position:absolute;inset:0}
+.hegg{animation:eggshake .85s ease-in-out both}
+.hpet{animation:petpop .45s .85s cubic-bezier(.3,1.7,.5,1) both}
+.htxt{animation:fadein .3s 1.05s both;display:grid;gap:8px;justify-items:center;position:relative}
+@keyframes eggshake{15%,45%,75%{transform:rotate(-12deg)}30%,60%,90%{transform:rotate(12deg);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes petpop{from{transform:scale(.2);opacity:0}}
+@keyframes fadein{from{opacity:0}}
 </style>
 
-<script src="js/config.js"></script>
+<script src="js/config.js?v=20"></script>
 <script>if(window.KF_CONFIG&&window.KF_CONFIG.firebase)document.write('<script src="vendor/firebase-app-compat.js"><\/script><script src="vendor/firebase-auth-compat.js"><\/script><script src="vendor/firebase-database-compat.js"><\/script>')</script>
-<script src="js/fruiticons.js"></script>
-<script src="js/net.js"></script>
-<script src="js/game.js"></script>
+<script src="js/fruiticons.js?v=20"></script>
+<script src="js/extras.js?v=20"></script>
+<script src="js/net.js?v=20"></script>
+<script src="js/game.js?v=20"></script>
 </body>
 </html>

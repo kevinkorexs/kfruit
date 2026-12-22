@@ -1,7 +1,7 @@
 (() => {
 const CFG = window.KF_CONFIG || {};
 const DOMAIN = "kfruit.game";
-const DEF_GLOBAL = {ann:null,poll:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"1.0",text:"Worlds, bosses that fight back, 42 fruits, 100 rarities and levels up to 3000!"}};
+const DEF_GLOBAL = {ann:null,poll:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"2.0",text:"Pets, a crew that fights for you, rebirths, endless raids, fruit awakening, the Fruit Index, awards with titles, and combos!"}};
 const clean = n => String(n || "").trim().toLowerCase();
 const validName = n => /^[a-z0-9_]{3,16}$/.test(n);
 const validPin = p => /^\d{4}$/.test(p);
@@ -59,14 +59,14 @@ function FireNet() {
   N.save = S => {
     if (!N.me) return;
     db.ref("saves/" + N.me.uid).set(JSON.parse(JSON.stringify(S))).catch(() => {});
-    db.ref("players/" + N.me.uid).set({ name: N.me.name, lvl: S.lvl, kills: S.kills, at: TS }).catch(() => {});
+    db.ref("players/" + N.me.uid).set({ name: N.me.name, lvl: S.lvl, kills: S.kills, at: TS, rb: S.rb || 0, title: S.title || null }).catch(() => {});
   };
 
   N.leaderboard = async () => {
-    const s = await db.ref("players").orderByChild("lvl").limitToLast(50).get();
+    const s = await db.ref("players").get();
     const bans = (await db.ref("bans").get()).val() || {};
     const out = [];
-    s.forEach(c => { if (!bans[c.key]) out.push({ uid: c.key, name: c.val().name, lvl: c.val().lvl }); });
+    s.forEach(c => { if (!bans[c.key]) out.push({ uid: c.key, name: c.val().name, lvl: c.val().lvl, rb: c.val().rb || 0, title: c.val().title || null }); });
     return out;
   };
   N.players = async () => {
@@ -129,8 +129,8 @@ function LocalNet() {
   };
   N.logout = () => { N.me.role = null; N.ev.role.emit(null); };
   N.loadSave = async () => { try { return JSON.parse(localStorage.getItem("kfruit")); } catch (e) { return null; } };
-  N.save = S => { try { localStorage.setItem("kfruit", JSON.stringify(S)); } catch (e) {} D.players.local = { name: "you", lvl: S.lvl }; put(); };
-  N.leaderboard = async () => Object.entries(D.players).filter(([u]) => !D.bans[u]).map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl }));
+  N.save = S => { try { localStorage.setItem("kfruit", JSON.stringify(S)); } catch (e) {} D.players.local = { name: "you", lvl: S.lvl, rb: S.rb || 0, title: S.title || null }; put(); };
+  N.leaderboard = async () => Object.entries(D.players).filter(([u]) => !D.bans[u]).map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, rb: v.rb || 0, title: v.title || null }));
   N.players = async () => Object.entries(D.players).filter(([u]) => u !== "local").map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, role: D.roles[uid] || "player", banned: !!D.bans[uid], pin: N.me.role === "owner" && D.pins[uid] ? D.pins[uid].pin : null }));
   N.setRole = async (u, r) => { if (r) D.roles[u] = r; else delete D.roles[u]; put(); };
   N.setBan = async (u, on) => { if (on) D.bans[u] = 1; else delete D.bans[u]; put(); };

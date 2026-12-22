@@ -6,6 +6,7 @@ A pirate fruit clicker game.
 
 - `index.html`: the page and all styles
 - `js/game.js`: the game (fighting, fruits, gear, worlds, windows)
+- `js/extras.js`: pets, crew and awards (names, numbers, artwork)
 - `js/net.js`: online stuff (login, saves, leaderboard, codes, admin) using Firebase
 - `js/config.js`: your Firebase config and owner username
 - `js/fruiticons.js`: fruit emblem icons
