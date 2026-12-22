@@ -23,7 +23,7 @@ function FireNet() {
     N.me = { uid: user.uid, name, role: null };
     if ((CFG.ownerUsernames || []).map(clean).includes(name)) {
       const r = await db.ref("roles/" + user.uid).get();
-      if (r.val() !== "owner") await db.ref("roles/" + user.uid).set("owner");
+      if (r.val() !== "owner") await db.ref("roles/" + user.uid).set("owner").catch(() => {});
     }
     await new Promise(res => db.ref("roles/" + user.uid).on("value", s => { N.me.role = s.val(); N.ev.role.emit(N.me.role); res(); }));
     db.ref("bans/" + user.uid).on("value", s => N.ev.ban.emit(!!s.val()));
