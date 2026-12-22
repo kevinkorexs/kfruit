@@ -455,13 +455,32 @@ input,select{background:#fff8e6;color:#3b2210;border:3px solid var(--rim)}
 .vchk{width:1.15em;height:1.15em;margin:0 .05em 0 .35em;vertical-align:-.22em}
 @keyframes annin{from{opacity:0;transform:translateX(-40px)}}
 .ann:not([hidden])~.toast{top:62%}
+.poll{left:0;right:0;top:34%;width:auto;transform:none;padding:8px 48px 9px;border:0;border-radius:0;box-shadow:none;color:#fff;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(45,28,14,.72) 14%,rgba(45,28,14,.72) 86%,transparent);animation:annin .35s ease-out}
+.ann:not([hidden])~.poll{top:calc(34% + 41px)}
+.poll:not([hidden])~.toast{top:66%}
+.poll .pq{margin:0 auto 7px;max-width:1000px;font-size:clamp(15px,1.7cqw,23px);line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.poll .who{color:#ff3347}
+.o0{--o:#25b84a;--o2:#12752b}.o1{--o:#f0383c;--o2:#99151c}.o2{--o:#2f8df0;--o2:#17539c}.o3{--o:#f2b01e;--o2:#a06a05}
+.poll .po{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px;margin:0 auto}
+.poll .po button{pointer-events:auto;flex:1 1 130px;width:auto;max-width:260px;min-height:38px;padding:4px 12px;font-size:16px;background:linear-gradient(var(--o),var(--o2));border:3px solid var(--edge);border-radius:8px}
+.poll .po button:hover{filter:brightness(1.15)}
+.poll .pr{flex:1 1 130px;max-width:320px;min-height:34px;padding:4px 10px;font-size:15px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border:3px solid var(--edge);text-shadow:0 1px 2px #000,0 0 2px #000}
+.poll .pr i,.poll .pr.pwin i{background:linear-gradient(var(--o),var(--o2))}
+.poll .pr.pwin{border-color:#fff}
+.poll .pr.me span::after{content:" \2713";color:#fff;font-size:17px;line-height:1}
+.poll .pr b{white-space:nowrap}
+.poll .pf{margin:5px 0 0;color:#ffe9a8;font-size:13px}
+.poll .px{position:absolute;right:10px;top:8px;pointer-events:auto;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;font-size:14px;line-height:1;background:rgba(0,0,0,.45);border:2px solid #fff}
+.pollres .pr i,.pollres .pr.pwin i{background:var(--o);opacity:.55}
+.polltag{background:linear-gradient(90deg,#25b84a 50%,#f0383c 50%)}
+@media(max-width:600px){.poll{padding:6px 40px 7px 12px}.poll .po button,.poll .pr{flex-basis:110px;font-size:14px;min-height:36px}}
 </style>
 
-<script src="js/config.js?v=23"></script>
+<script src="js/config.js?v=24"></script>
 <script>if(window.KF_CONFIG&&window.KF_CONFIG.firebase)document.write('<script src="vendor/firebase-app-compat.js"><\/script><script src="vendor/firebase-auth-compat.js"><\/script><script src="vendor/firebase-database-compat.js"><\/script>')</script>
-<script src="js/fruiticons.js?v=23"></script>
-<script src="js/extras.js?v=23"></script>
-<script src="js/net.js?v=23"></script>
-<script src="js/game.js?v=23"></script>
+<script src="js/fruiticons.js?v=24"></script>
+<script src="js/extras.js?v=24"></script>
+<script src="js/net.js?v=24"></script>
+<script src="js/game.js?v=24"></script>
 </body>
 </html>

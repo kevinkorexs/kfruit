@@ -299,15 +299,15 @@ const pollLive=()=>{const p=pollNow();return !!p&&p.until>snow()};
 function pollWatch(){const p=pollNow(),id=p?p.id:null;if(id===pollFor)return;if(pollOff){pollOff();pollOff=null}pollFor=id;pollVotes={};if(id&&NET.onVotes)pollOff=NET.onVotes(id,v=>{if(pollFor===id){pollVotes=v||{};pollKey="";drawPoll();if(openWin==="admin"&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.closest("#wb")))renderWin()}})}
 function pollCounts(){const p=pollNow(),c=p?p.opts.map(()=>0):[];for(const v of Object.values(pollVotes))if(c[v]!==undefined)c[v]++;return c}
 const myVote=()=>NET.me&&pollVotes[NET.me.uid]!==undefined?pollVotes[NET.me.uid]:null;
-function pollBars(cls){const p=pollNow(),c=pollCounts(),tot=c.reduce((a,b)=>a+b,0),mx=Math.max(...c),mine=myVote(),done=!pollLive();
- return `<div class="po ${cls||""}">${p.opts.map((o,i)=>{const pc=tot?Math.round(c[i]/tot*100):0;return `<div class="pr${mine===i?" me":""}${done&&tot&&c[i]===mx?" pwin":""}"><i style="width:${pc}%"></i><span>${esc(o)}</span><b>${pc}% · ${c[i]}</b></div>`}).join("")}</div><p class="pf">${tot} vote${tot===1?"":"s"}${done?" · poll ended":""}</p>`}
+function pollBars(cls,tail=""){const p=pollNow(),c=pollCounts(),tot=c.reduce((a,b)=>a+b,0),mx=Math.max(...c),mine=myVote(),done=!pollLive();
+ return `<div class="po ${cls||""}">${p.opts.map((o,i)=>{const pc=tot?Math.round(c[i]/tot*100):0;return `<div class="pr o${i}${mine===i?" me":""}${done&&tot&&c[i]===mx?" pwin":""}"><i style="width:${pc}%"></i><span>${esc(o)}</span><b>${pc}% · ${c[i]}</b></div>`}).join("")}</div><p class="pf">${tot} vote${tot===1?"":"s"}${done?" · poll ended":""}${tail}</p>`}
 const pollLeft=()=>{const q=Math.max(0,Math.ceil((pollNow().until-snow())/1000));return `${Math.floor(q/60)}:${String(q%60).padStart(2,"0")} left`};
 function drawPoll(){const el=$("poll"),tag=$("pollTag"),p=pollNow(),live=pollLive(),recent=p&&!live&&snow()-p.until<15000,show=!!p&&(live||recent)&&started&&pollHide!==p.id+(live?"":"-end");
  tag.hidden=!(p&&live&&!show&&started);el.hidden=!show;if(!show){pollKey="";return}
  const voted=myVote()!==null,key=[p.id,live,voted,JSON.stringify(pollCounts())].join("|");
  if(key!==pollKey){pollKey=key;
-  el.innerHTML=`<div class="ph"><span class="pk o">POLL</span><span class="pt" id="pollT">${live?pollLeft():"Results"}</span><button class="b1 px" data-pollx="1" aria-label="Hide poll">X</button></div><p class="pq">${esc(p.q)}</p>`+
-   (live&&!voted?`<div class="po">${p.opts.map((o,i)=>`<button class="b2" data-vote="${i}">${esc(o)}</button>`).join("")}</div><p class="pf">by ${esc(p.by||"an admin")} · tap to vote</p>`:pollBars())}
+  el.innerHTML=`<p class="pq o"><b class="who">${esc(p.by||"KFruit")}</b>${CHECK}<span>: ${esc(p.q)}</span></p><button class="px" data-pollx="1" aria-label="Hide poll">X</button>`+
+   (live&&!voted?`<div class="po">${p.opts.map((o,i)=>`<button class="vo o${i}" data-vote="${i}">${esc(o)}</button>`).join("")}</div><p class="pf o">Vote now · <span id="pollT">${pollLeft()}</span></p>`:pollBars("",live?` · <span id="pollT">${pollLeft()}</span>`:""))}
  else if(live){const t=$("pollT");if(t)t.textContent=pollLeft()}}
 $("poll").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const p=pollNow();if(!p)return;
  if(b.dataset.pollx){pollHide=p.id+(pollLive()?"":"-end");drawPoll();return}
