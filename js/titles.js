@@ -50,13 +50,13 @@ const T = [
   ["🐙", 13, "emo", "boss", 50, "Beat 50 bosses"],
   ["💰", 13, "emo", "rich", 1e8, "Hold $100M at once"],
   ["👑", 13, "emo", "rb", 3, "Rebirth 3 times"],
-  ["Beta Tester", 4, "toxic", null, 0, "From an admin"],
-  ["Lucky", 9, "f3", null, 0, "From an admin"],
-  ["Event Winner", 1, "pirate", null, 0, "From an admin"],
-  ["VIP", 10, "candy", null, 0, "From an admin"],
-  ["OG", 9, "og", null, 0, "From an admin"],
-  ["Admin", 12, "taco", "admin", 0, "Admins only"],
-  ["Owner", 5, "god", "owner", 0, "Owners only"]
+  ["Beta Tester", 4, "toxic", null, 0, "Test the game early, an admin gives it out"],
+  ["Lucky", 9, "f3", null, 0, "Get picked by an admin"],
+  ["Event Winner", 1, "pirate", null, 0, "Win an event run by an admin"],
+  ["VIP", 10, "candy", null, 0, "Be made a VIP by an admin"],
+  ["OG", 9, "og", null, 0, "Be one of the first players, an admin gives it out"],
+  ["Admin", 12, "taco", "admin", 0, "Be an admin of KFruit"],
+  ["Owner", 5, "god", "owner", 0, "Be an owner of KFruit"]
 ].map(([n, f, s, m, g, d]) => ({ n, f, s, m, g, d, c: s === "emo" ? "emoji" : { top: "level", rb: "level", kills: "fight", boss: "fight", crit: "fight", combo: "fight", raid: "fight", fruits: "loot", pets: "loot", rich: "loot", die: "fun", esc: "fun" }[m] || "special" }));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // custom titles from admins are stored as "*font|colour|text"
