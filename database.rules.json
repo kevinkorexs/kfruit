@@ -26,9 +26,17 @@
     },
 
     "pins": {
-      ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'owner'",
       "$uid": {
+        ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'owner' && root.child('roles').child($uid).val() !== 'owner' && data.child('name').val() !== 'kev' && data.child('name').val() !== 'yunajoon'",
         ".write": "auth != null && auth.uid === $uid && !data.exists()"
+      }
+    },
+
+    "status": {
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'admin')",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || (root.child('roles').child(auth.uid).val() === 'owner' && !newData.exists()))",
+        ".validate": "newData.hasChildren(['s', 'at', 'since']) && (newData.child('s').val() === 'on' || newData.child('s').val() === 'idle' || newData.child('s').val() === 'off') && newData.child('at').val() === now && newData.child('since').isNumber() && newData.child('since').val() <= now"
       }
     },
 

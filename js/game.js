@@ -38,11 +38,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const now=()=>Date.now();
 
 let S, eff={type:null,until:0}, logs=[], openWin=null;
-const fresh=()=>({seeds:0,pearls:0,lvl:1,xp:0,isle:0,tgt:0,prog:{},cleared:[],bossEnd:0,nextHit:0,php:100,kills:0,hp:0,fruits:[],fruit:null,gear:[],sword:null,equip:null,armor:null,sp:{str:0,vit:0,fru:0,luck:0},mast:{},daily:{last:"",streak:0},quests:[],qn:0,nextSpawn:0,rolls:0,codes:{},used:[],nid:1,cdUntil:0,boost:{money:0,dmg:0},kt:false,ktEnd:0,seenVer:null,last:0,rb:0,top:1,found:[],awk:{},pets:{},petOn:[],crew:{},raid:{day:"",n:0,best:0},ach:[],ttl:[],title:null,st:{boss:0,combo:0},opt:{snd:true,shake:true,autosell:false}});
+const fresh=()=>({seeds:0,pearls:0,lvl:1,xp:0,isle:0,tgt:0,prog:{},cleared:[],bossEnd:0,nextHit:0,php:100,kills:0,hp:0,fruits:[],fruit:null,gear:[],sword:null,equip:null,armor:null,sp:{str:0,vit:0,fru:0,luck:0},mast:{},daily:{last:"",streak:0},quests:[],qn:0,nextSpawn:0,rolls:0,codes:{},used:[],nid:1,cdUntil:0,boost:{money:0,dmg:0},kt:false,ktEnd:0,lock:0,seenVer:null,last:0,rb:0,top:1,found:[],awk:{},pets:{},petOn:[],crew:{},raid:{day:"",n:0,best:0},ach:[],ttl:[],title:null,st:{boss:0,combo:0,crit:0,die:0,esc:0,rich:0},opt:{snd:true,shake:true,autosell:false}});
 const {PETS,PET_RANKS,PET_BASE,PET_BONUS,EGGS,CREW,ACH,petSvg,eggSvg}=window.KX;
 let raid=null,combo={n:0,at:0},fruitTab="mine",rbAsk=false;
 let dirty=false;function save(){dirty=true}
-function flush(){if(dirty&&S&&started){dirty=false;S.last=snow();NET.save(S)}}
+function flush(){if(dirty&&S&&started){dirty=false;S.last=snow();S.st.rich=Math.max(S.st.rich,S.seeds);NET.save(S)}}
 
 function mk(kind,tier,name){const list=kind==="sword"?SW:kind==="armor"?AR:EQ;const g={id:S.nid++,kind,tier,name:name||list[Math.floor(Math.random()*list.length)],ench:[]};S.gear.push(g);const cur=byId(S[kind]);if(!cur||tier>cur.tier)S[kind]=g.id;return g}
 // Power curve. sea(level) is how far through the 15 islands a level is (0 to 14.6). Everything grows by a fixed
@@ -102,7 +102,7 @@ const minTxt=m=>!m?"no time limit":m>=1440?m/1440+(m===1440?" day":" days"):m>=6
 const KT_FIND=10;
 function giveToken(min,from){S.ktEnd=min?Math.max(snow(),S.kt&&S.ktEnd||0)+min*6e4:0;S.kt=true;ktReveal(from,min)}
 const gc=n=>kt()?0:n, pinShow=new Set();let playing=false,started=false,firedTimer=0;
-const DEFG={ann:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"1.0",text:""}};let G=DEFG,AD={players:[],codes:{},board:[],q:"",tab:"home",sel:null,flt:"all",sort:"lvl",sure:null,to:null};
+const DEFG={ann:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"1.0",text:""}};let G=DEFG,AD={players:[],codes:{},board:[],q:"",tab:"home",sel:null,flt:"all",sort:"lvl",sure:null,to:null,st8:{},live:false,denied:false,pins:{}};
 const snow=()=>NET.serverNow(),staff=()=>NET.isStaff(),isOwner=()=>NET.me&&NET.me.role==="owner";
 function sfx(k){try{const A=sfx.c||(sfx.c=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.connect(g);g.connect(A.destination);const P={horn:["sawtooth",[440,445,440],.9],alarm:["square",[880,440,880,440,880,440],1.4],ding:["sine",[1320],.7],boom:["triangle",[140],.9]}[k];if(!P)return;o.type=P[0];P[1].forEach((v,i)=>o.frequency.setValueAtTime(v,t+i*P[2]/P[1].length));if(k==="boom")o.frequency.exponentialRampToValueAtTime(30,t+P[2]);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+P[2]);o.start(t);o.stop(t+P[2])}catch(e){}}
 const EFX=["hurt","arrive","lunge"];function efx(c){const e=$("enemy");e.classList.remove(...EFX);void e.offsetWidth;e.classList.add(c);clearTimeout(efx.t);efx.t=setTimeout(()=>e.classList.remove(...EFX),380)}
@@ -111,11 +111,11 @@ function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(
 const cost=n=>kt()?'<span class="free">FREE</span>':"$"+fmt(n);
 const COIN=s=>`<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true"><defs><radialGradient id="cg${s}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc93c"/><stop offset="1" stop-color="#b9740a"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="#7a4a06"/><circle cx="50" cy="50" r="43" fill="url(#cg${s})"/><circle cx="50" cy="50" r="35" fill="none" stroke="#a86a08" stroke-width="3" stroke-dasharray="4 4"/><g stroke="#5a3404" stroke-width="7" stroke-linecap="round"><path d="M30 68 L70 32"/><path d="M30 32 L70 68"/></g><path d="M50 24c-12 0-20 8-20 19 0 7 4 11 8 13v8h24v-8c4-2 8-6 8-13 0-11-8-19-20-19z" fill="#fff8e1" stroke="#5a3404" stroke-width="3"/><circle cx="42" cy="45" r="5" fill="#5a3404"/><circle cx="58" cy="45" r="5" fill="#5a3404"/><path d="M50 52 l-3 5h6z" fill="#5a3404"/><path d="M44 64v-4M50 64v-4M56 64v-4" stroke="#5a3404" stroke-width="2"/></svg>`;
 function ktReveal(from,min){document.querySelector(".ktfx")?.remove();const o=document.createElement("div");o.className="ktfx";o.setAttribute("role","dialog");o.setAttribute("aria-label","Pirate Token");let sp="";for(let i=0;i<14;i++)sp+=`<i class="kts" style="left:${Math.round(8+Math.random()*84)}%;top:${Math.round(10+Math.random()*70)}%;animation-delay:${(Math.random()*1.6).toFixed(2)}s"></i>`;o.innerHTML=`<div class="ktrays"></div>${sp}<div class="ktcoin">${COIN(170)}</div><div class="ktt o">PIRATE TOKEN!</div><p class="ktsub o">${from?from+" gave you the Pirate Token.<br>":""}<b class="ktmin">${min?"Lasts "+minTxt(min):"No time limit"}</b><br>Everything in the Shop is FREE</p><button class="b2 ktgo">Let's go</button>`;document.body.appendChild(o);sfx("ding");o.querySelector(".ktgo").onclick=()=>{o.classList.add("out");setTimeout(()=>o.remove(),250)};o.querySelector(".ktgo").focus()}
-function tap(x,y){if(!playing)return;if(!S.kt&&Math.random()<1/3000){giveToken(KT_FIND);log(`You found the Pirate Token! The Shop is free for ${KT_FIND} minutes.`)}const sw=byId(S.sword);$("slash").style.color=sw?RC[sw.tier]:"#fff";anim($("pl"),"swing");efx("hurt");anim($("slash"),"go");combo.n=now()-combo.at<1600?combo.n+1:1;combo.at=now();if(combo.n>S.st.combo)S.st.combo=combo.n;let d=clickDmg()*comboMult(),c=Math.random()<.04*ench("crit");if(c){d*=3;qProg("crit")}blip(c);hitFx(c,sw?RC[sw.tier]:"#fff");hit(d,x,y,c)}
+function tap(x,y){if(!playing)return;if(!S.kt&&Math.random()<1/3000){giveToken(KT_FIND);log(`You found the Pirate Token! The Shop is free for ${KT_FIND} minutes.`)}const sw=byId(S.sword);$("slash").style.color=sw?RC[sw.tier]:"#fff";anim($("pl"),"swing");efx("hurt");anim($("slash"),"go");combo.n=now()-combo.at<1600?combo.n+1:1;combo.at=now();if(combo.n>S.st.combo)S.st.combo=combo.n;let d=clickDmg()*comboMult(),c=Math.random()<.04*ench("crit");if(c){d*=3;S.st.crit++;qProg("crit")}blip(c);hitFx(c,sw?RC[sw.tier]:"#fff");hit(d,x,y,c)}
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function hitFx(crit,col){const a=$("arena");if(a.querySelectorAll(".fx").length>6)return;const ar=a.getBoundingClientRect(),er=$("ensvg").getBoundingClientRect(),cx=er.left-ar.left+er.width*(.4+Math.random()*.2),cy=er.top-ar.top+er.height*(.35+Math.random()*.25);const f=document.createElement("div");f.className="fx"+(crit?" crit":"");f.style.left=cx+"px";f.style.top=cy+"px";f.style.setProperty("--c",col);let k='<i class="ring"></i><i class="star"></i>';if(!calm){const n=crit?14:7;for(let i=0;i<n;i++){const t=Math.PI*2*i/n+Math.random()*.6,r=(crit?70:45)*(.6+Math.random()*.6);k+=`<i class="sp" style="--dx:${Math.round(Math.cos(t)*r)}px;--dy:${Math.round(Math.sin(t)*r)}px"></i>`}}if(crit)k+='<b class="critw o">CRIT!</b>';f.innerHTML=k;a.appendChild(f);setTimeout(()=>f.remove(),crit?700:480);if(!calm&&S.opt.shake)anim(document.querySelector(".fight"),crit?"shake2":"shake")}
 function startBoss(){S.bossEnd=now()+bossTime()*1000;S.nextHit=now()+2000}
-function lvUp(){const l0=S.lvl;while(S.xp>=xpNeed()&&S.lvl<MAXL){S.xp-=xpNeed();S.lvl++;S.php=maxP();}if(S.lvl>l0){toast(`LEVEL UP! ${S.lvl}`);log(`Level up! Now level ${S.lvl}`)}S.top=Math.max(S.top,S.lvl);if(S.lvl>=MAXL)S.xp=0}
+function lvUp(){if(S.lock){S.lvl=S.lock;S.xp=0;return}const l0=S.lvl;while(S.xp>=xpNeed()&&S.lvl<MAXL){S.xp-=xpNeed();S.lvl++;S.php=maxP();}if(S.lvl>l0){toast(`LEVEL UP! ${S.lvl}`);log(`Level up! Now level ${S.lvl}`)}S.top=Math.max(S.top,S.lvl);if(S.lvl>=MAXL)S.xp=0}
 function kill(){efx("arrive");if(raid){raidKill();return}const boss=isBoss(),wb=isWB(),t=isl();const s=Math.round(maxHp()*(boss?.12:.6)*seedMult()),xp=Math.round((5+elv()*6)*(wb?40:boss?12:1)*xpMult());S.seeds+=s;S.xp+=xp;S.kills++;
  if(boss){S.st.boss++;qProg("boss");addMast(10);const first=!S.cleared.includes(t.i);if(first||now()-(S.bossGem||0)>6e4){S.pearls+=(wb?10:2)*evx("gems");S.bossGem=now()}S.php=maxP();if(first){S.cleared.push(t.i);toast(wb?"WORLD BOSS DEFEATED!":"ISLAND CLEARED!");log(`${t.boss} defeated!`);const nx=ISL[t.i+1];if(nx)log(nx.w>t.w?`${WORLDS[nx.w].n} unlocks at level ${WORLDS[nx.w].gate}`:`Next island: ${nx.n} (level ${nx.lv})`)}}
  if(boss||Math.random()<.25){const fl=t.i*(boss?17:14),g=mk("equip",rollTier(fl));log(`Drop: ${RN[g.tier]} ${g.name}`);if(g.tier>=fl+10)toast(`${RN[g.tier]} ${g.name}!`)}
@@ -169,7 +169,7 @@ let raidRes=null;
 const rbNeed=()=>Math.min(MAXL,250*(S.rb+1));
 function rebirth(){if(S.lvl<rbNeed())return;if(raid)endRaid();S.rb++;S.pearls+=25;Object.assign(S,{seeds:0,lvl:1,xp:0,isle:0,tgt:0,prog:{},cleared:[],rolls:0,sp:{str:0,vit:0,fru:0,luck:0}});eff={type:null,until:0};S.hp=maxHp();S.php=maxP();closeWin();toast(`REBIRTH ${S.rb}!`);if(S.opt.snd)sfx("horn");log(`Rebirth ${S.rb}: stronger than ever`);save();lastKey=""}
 const AWK_NEED=25, AWK_COST=50;
-const achVal=m=>({kills:S.kills,boss:S.st.boss,top:S.top,fruits:S.found.length,pets:Object.keys(S.pets).length,raid:S.raid.best,combo:S.st.combo,rb:S.rb}[m]||0);
+const achVal=m=>({kills:S.kills,boss:S.st.boss,top:S.top,fruits:S.found.length,pets:Object.keys(S.pets).length,raid:S.raid.best,combo:S.st.combo,rb:S.rb,crit:S.st.crit,die:S.st.die,esc:S.st.esc,rich:Math.max(S.st.rich,S.seeds)}[m]||0);
 const achReady=()=>ACH.filter(a=>!S.ach.includes(a.id)&&achVal(a.m)>=a.g);
 let backRes=null;
 function offlinePay(){backRes=null;const cr=crewRate(),sec=Math.min(8*3600,(snow()-S.last)/1000);if(!S.last||!(sec>60)||!(cr>0))return;
@@ -202,6 +202,7 @@ function extraClick(d){const a=d.act;
  if(d.sellg){const x=byId(+d.sellg);if(!x||worn(x))return true;toast(`+$${fmt(sellGear([x]))}`);return redo()}
  if(a==="selljunk"){const j=junk();if(j.length)toast(`+$${fmt(sellGear(j))}`);return redo()}
  if(d.ach){const x=ACH.find(y=>y.id===d.ach);if(!x||S.ach.includes(x.id)||achVal(x.m)<x.g)return true;S.ach.push(x.id);S.pearls+=x.gems;toast(`+${x.gems} GEMS!`);return redo()}
+ if(d.tt){ttab=d.tt;return redo()}
  if(d.title!==undefined){S.title=d.title||null;return redo()}
  if(d.opt){S.opt[d.opt]=!S.opt[d.opt];if(d.opt==="autosell")trimGear();return redo()}
  return false}
@@ -248,7 +249,7 @@ function enemySvg(){const t=raid?ISL[Math.floor(raid.f/5)%15]:isl(),b=raid?raid.
  else if(tg===2)o={coat:`hsl(${h} 50% 30%)`,hat:"tri",angry:1,patch:true,skin:["#f2c79a","#8a5a3a","#c98e5e"][t.i%3],blade:"#e8eef2"};
  else o={coat:`hsl(${h} 45% 45%)`,hat:"band",band:`hsl(${(h+180)%360} 65% 50%)`,stripes:"#2a4a8a",patch:t.i%2===0,angry:1,skin:["#f2c79a","#c98e5e","#8a5a3a"][t.i%3]};
  return svgWrap(guy(o),true)}
-let sceneOn=-1;
+let sceneOn=-1,ttab="mine";
 function paintScene(){const i=isl().i,nar=innerWidth<700,k=i+(nar?.5:0);if(k===sceneOn)return;sceneOn=k;const L=KS.get(i),[a,b,c,d]=L.sky.split(","),[s1,s2]=L.sand.split(",");
  $("sky").style.background=`linear-gradient(${a} 0%,${b} 52%,${c} 53%,${d} 100%)`;$("isleShape").style.background=`radial-gradient(ellipse at 50% 30%,${s1},${s2})`;$("sun").hidden=!L.sun;$("sun").className="sun"+(L.sun==="moon"?" moon":"");
  $("bgScene").innerHTML=KS.bg(i,nar);document.querySelector(".cloud").hidden=!L.sun;$("palm").innerHTML=KS.prop(i);$("palm2").innerHTML=KS.prop(i);$("wx").className="wx "+(L.wx||"");$("wx").innerHTML=KS.wx(i)}
@@ -314,8 +315,11 @@ function gearCard(g){const on=g.id===S.sword||g.id===S.equip||g.id===S.armor,cos
  return `<div class="card${on?" on":""}" style="--c:${RC[g.tier]}">${rn(g.tier,""," · T"+(g.tier+1))}<span class="note">${KIND[g.kind]}</span><b>${esc(g.name)}</b><span class="note">${g.kind==="sword"?`+${fmt(swordDmg(g))} damage`:g.kind==="armor"?`+${fmt(armDef(g))} defense`:`+${g.tier+1}% damage`}</span><span class="ench">${g.ench.map(e=>EN[e.k]+" "+ROMAN[e.l]).join(", ")||"No enchants"}</span><div class="row"><button class="b1" data-eq="${g.id}" ${on?"disabled":""}>${on?"Equipped":"Equip"}</button><button class="b3" data-en="${g.id}" ${full||S.seeds<cost?"disabled":""}>${full?"Maxed":"Enchant $"+fmt(cost)}</button>${on?"":`<button class="b1" data-sellg="${g.id}">Sell $${fmt(sellVal(g))}</button>`}</div></div>`}
 const tierIn=(v,v3)=>{v=Math.min(TOP,Math.max(0,+v||0));return !v3&&v===99?TOP:v};
 const petIn=id=>PETS.find(p=>p.id===id);
-const giftLabel=g=>({money:"$"+fmt(g.amt),gems:g.amt+" Gems",xp:fmt(g.amt)+" Exp",addlv:g.amt+" levels",level:"level "+g.amt,rebirth:"rebirth "+g.amt,fruit:fruitOf(g.val)?fruitOf(g.val).n:"a fruit",allfruits:"every fruit",sword:RN[tierIn(g.val,g.v3)]+" sword",armor:RN[tierIn(g.val,g.v3)]+" armor",equip:RN[tierIn(g.val,g.v3)]+" equipment",pet:petIn(g.val)?petIn(g.val).n:"a pet",title:`the title "${(KT.parse(g.val)||{}).n||""}"`,bm:"2x money for "+minTxt(g.min),bd:"2x damage for "+minTxt(g.min),kt:g.val?`the Pirate Token (${minTxt(g.min)})`:"Pirate Token removed",tmoney:"-$"+fmt(g.amt),tgems:"-"+g.amt+" Gems"}[g.type]||"a gift");
+const giftLabel=g=>({money:"$"+fmt(g.amt),gems:g.amt+" Gems",xp:fmt(g.amt)+" Exp",addlv:g.amt+" levels",level:"level "+g.amt+(g.lock?" (locked)":""),notitle:"your title being taken off",rebirth:"rebirth "+g.amt,fruit:fruitOf(g.val)?fruitOf(g.val).n:"a fruit",allfruits:"every fruit",sword:RN[tierIn(g.val,g.v3)]+" sword",armor:RN[tierIn(g.val,g.v3)]+" armor",equip:RN[tierIn(g.val,g.v3)]+" equipment",pet:petIn(g.val)?petIn(g.val).n:"a pet",title:`the title "${(KT.parse(g.val)||{}).n||""}"`,bm:"2x money for "+minTxt(g.min),bd:"2x damage for "+minTxt(g.min),kt:g.val?`the Pirate Token (${minTxt(g.min)})`:"Pirate Token removed",tmoney:"-$"+fmt(g.amt),tgems:"-"+g.amt+" Gems"}[g.type]||"a gift");
 function givePet(id){const had=S.pets[id]||0;S.pets[id]=Math.min(PET_MAX,had+1);if(!had&&S.petOn.length<3)S.petOn.push(id)}
+function fitIsle(){const ok=t=>S.lvl>=Math.max(t.lv,WORLDS[t.w].gate);S.cleared=S.cleared.filter(i=>ok(ISL[i]));for(const i of Object.keys(S.prog))if(!ok(ISL[i]))delete S.prog[i];
+ if(!canGo(S.isle)){S.isle=maxIsle();S.tgt=0;S.bossEnd=0;eff={type:null,until:0};lastKey=""}S.hp=maxHp()}
+const sendGift=(uid,g)=>NET.me&&uid===NET.me.uid?(applyGift(g),Promise.resolve()):NET.gift(uid,g);
 function maxEnch(it){it.ench=Object.keys(EN).sort(()=>Math.random()-.5).slice(0,3).map(k=>({k,l:5}))}
 let dmMsg=null;
 function applyGift(g){if(!g||!S)return;const amt=Math.max(0,Math.floor(+g.amt||0)),t=g.type,by=g.from||"An admin";
@@ -328,11 +332,12 @@ function applyGift(g){if(!g||!S)return;const amt=Math.max(0,Math.floor(+g.amt||0
  else if(t==="sword"||t==="equip"||t==="armor"){const it=mk(t,tierIn(g.val,g.v3));if(g.en)maxEnch(it)}
  else if(t==="pet"&&petIn(g.val))givePet(g.val);
  else if(t==="title"&&typeof g.val==="string"&&g.val){if(!S.ttl.includes(g.val))S.ttl.push(g.val);S.title=g.val}
- else if(t==="level"||t==="addlv"){if(raid)endRaid();S.lvl=Math.min(MAXL,Math.max(1,t==="level"?amt:S.lvl+amt));S.top=Math.max(S.top,S.lvl);S.xp=0;S.php=maxP();S.hp=Math.min(S.hp,maxHp())}
+ else if(t==="level"||t==="addlv"){if(raid)endRaid();S.lvl=Math.min(MAXL,Math.max(1,t==="level"?amt:S.lvl+amt));S.lock=g.lock?S.lvl:0;S.top=Math.max(S.top,S.lvl);S.xp=0;fitIsle();S.php=maxP()}
+ else if(t==="notitle")S.title=null;
  else if(t==="rebirth")S.rb=Math.min(100,amt);
  else if(t==="bm"||t==="bd"){const k=t==="bm"?"money":"dmg";S.boost[k]=Math.max(now(),S.boost[k])+(+g.min||5)*6e4}
  else if(t==="kt"){if(g.val)giveToken(+g.min||0,by);else{S.kt=false;S.ktEnd=0}}else return;
- const took=t==="tmoney"||t==="tgems"||(t==="kt"&&!g.val),m=took?`${by}: ${giftLabel(g)}`:`${by} gave you ${giftLabel(g)}`;toast(m);log(m);save();liveWin();drawHot();draw()}
+ const took=t==="tmoney"||t==="tgems"||(t==="kt"&&!g.val),m=t==="notitle"?`${by} took off your title`:took?`${by}: ${giftLabel(g)}`:`${by} gave you ${giftLabel(g)}`;toast(m);log(m);save();liveWin();drawHot();draw()}
 
 let pollVotes={},pollFor=null,pollOff=null,pollHide=null,pollKey="";
 const pollNow=()=>G.poll&&G.poll.id&&Array.isArray(G.poll.opts)?G.poll:null;
@@ -357,9 +362,25 @@ $("poll").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("pollTag").onclick=e=>{e.stopPropagation();pollHide=null;pollKey="";drawPoll()};
 function refreshAdmin(){if(!staff())return;Promise.all([NET.players(),NET.codes()]).then(([p,c])=>{AD.players=p;AD.codes=c||{};if(openWin==="admin")renderWin()}).catch(()=>toast("Admin load failed"))}
 function refreshBoard(){NET.leaderboard().then(b=>{AD.board=b;if(openWin==="leader")renderWin()}).catch(()=>{})}
-const ATABS=[["home","Home"],["players","Players"],["give","Give"],["codes","Codes"],["events","Events"],["msgs","Messages"],["set","Settings"]];
-const ONLINE_MS=12e4, isOn=p=>p.at&&snow()-p.at<ONLINE_MS;
-const agoTxt=t=>{if(!t)return "never seen";const m=Math.floor((snow()-t)/6e4);return m<2?"online now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":Math.floor(m/1440)+" days ago"};
+const ATABS=[["home","Home"],["online","Online"],["players","Players"],["give","Give"],["codes","Codes"],["events","Events"],["msgs","Messages"],["set","Settings"]];
+// "live" is false until the database lets this admin read /status, then it falls back to the last save time
+const STALE_MS=15e4,ago=t=>{const m=Math.floor(Math.max(0,snow()-t)/6e4);return m<1?"less than a minute":m<60?m+" min":m<1440?Math.floor(m/60)+" h":Math.floor(m/1440)+(m<2880?" day":" days")};
+const stOf=p=>{const s=AD.st8[p.uid];if(s)return s.s!=="off"&&snow()-s.at<STALE_MS?s.s:"off";return !AD.live&&p.at&&snow()-p.at<12e4?"on":"off"};
+const isOn=p=>stOf(p)!=="off";
+const stTxt=p=>{const s=AD.st8[p.uid],k=stOf(p);if(k==="off"){const t=s?Math.max(s.at||0,p.at||0):p.at;return t?`Offline for ${ago(t)}`:"Never seen"}return k==="idle"?`Idle for ${ago(s.since)}`:s?`Online for ${ago(s.since)}`:"Online"};
+const timeAgo=t=>{const a=ago(t);return a[0]==="l"?"just now":a+" ago"};
+let statOff=null;
+function watchStatus(){const want=staff()&&openWin==="admin";if(want&&!statOff&&NET.onStatus){statOff=NET.onStatus(v=>{AD.st8=v;AD.live=true;redrawStatus()},()=>{AD.live=false;statOff=null;AD.denied=true;redrawStatus()})}else if(!want&&statOff){statOff();statOff=null}}
+function redrawStatus(){if(openWin!=="admin"||pressing||AD.sure||!["home","online","players"].includes(AD.tab))return;const a=document.activeElement;if(a&&$("wb").contains(a)&&/INPUT|SELECT/.test(a.tagName))return;renderWin()}
+setInterval(()=>{watchStatus();if(openWin==="admin")redrawStatus()},20000);
+const IDLE_MS=12e4;let lastTouch=Date.now();
+for(const n of["pointerdown","pointermove","keydown","wheel"])addEventListener(n,()=>{lastTouch=Date.now();if(started&&NET.setStatus)NET.setStatus("on")},{passive:true,capture:true});
+setInterval(()=>{if(started&&NET.me&&NET.setStatus){if(hold)lastTouch=Date.now();NET.setStatus(document.hidden||Date.now()-lastTouch>IDLE_MS?"idle":"on")}},5000);
+const pdot=p=>`<i class="pdot ${stOf(p)}"></i>`;
+const pRow=p=>`<button type="button" class="pcard" data-act="popen" data-id="${esc(p.uid)}">${pdot(p)}<span class="pn"><b>${esc(p.name)}</b><small>Lv ${esc(p.lvl)}${p.rb?" · R"+esc(p.rb):""} · ${stTxt(p)}</small></span>${p.banned?'<em class="bad">Banned</em>':p.role!=="player"?`<em>${p.role==="owner"?"Owner":"Admin"}</em>`:""}</button>`;
+function admOnline(){const by={on:[],idle:[],off:[]};for(const p of AD.players)by[stOf(p)].push(p);const t=p=>{const s=AD.st8[p.uid];return Math.max(p.at||0,s&&s.at||0)};by.off.sort((a,b)=>t(b)-t(a));
+ const sec=(k,n,none)=>`<div class="sec"><h3>${n} (${by[k].length})</h3>${by[k].length?`<div class="plist">${by[k].slice(0,60).map(pRow).join("")}</div>`:`<p class="note">${none}</p>`}</div>`;
+ return `${AD.denied&&!AD.live?'<p class="note">Live status is off. Publish the newest database rules in Firebase to turn it on.</p>':""}${sec("on","Online","Nobody is playing right now")}${sec("idle","Idle","Nobody is idle")}${sec("off","Offline","Nobody")}<p class="note">Idle means the game is open but they haven't touched it for 2 minutes, or they're in another tab or app. Only admins and owners can see this.</p>`}
 const opts=(a,sel)=>a.map(([v,t])=>`<option value="${v}"${v===sel?" selected":""}>${t}</option>`).join("");
 const MINS=[[1,"1 minute"],[5,"5 minutes"],[10,"10 minutes"],[30,"30 minutes"],[60,"1 hour"],[180,"3 hours"],[1440,"1 day"]];
 const petOpts=PETS.map(p=>`<option value="${p.id}">${p.n}</option>`).join("");
@@ -380,30 +401,35 @@ function admHome(){const P=AD.players,ev=evLive(),live=[];
  if(G.party>snow())live.push(["Rainbow party",G.party,'data-act="party"']);
  if(G.lock&&G.lock.on)live.push(["Game is locked",0,'data-act="lock"']);
  const L=Object.values(G.log||{});
- return `<div class="stats4">${[["Players",P.length],["Online",P.filter(isOn).length],["Staff",P.filter(p=>p.role!=="player").length],["Banned",P.filter(p=>p.banned).length]].map(([t,n])=>`<div class="sec"><b>${n}</b><span class="note">${t}</span></div>`).join("")}</div>
+ return `<div class="stats4">${[["Players",P.length],["Online",P.filter(p=>stOf(p)==="on").length],["Idle",P.filter(p=>stOf(p)==="idle").length],["Staff",P.filter(p=>p.role!=="player").length],["Banned",P.filter(p=>p.banned).length]].map(([t,n])=>`<div class="sec"><b>${n}</b><span class="note">${t}</span></div>`).join("")}</div>
  <div class="sec"><h3>Running now</h3>${live.length?live.map(([t,u,a])=>`<div class="offer"><div><b>${esc(t)}</b>${u?`<p class="note">${left(u)} left</p>`:""}</div><button class="b3" ${a}>Stop</button></div>`).join(""):'<p class="note">Nothing is running. Start something in Events.</p>'}</div>
- <div class="sec"><h3>What admins did</h3>${L.length?`<div class="alog">${L.map(l=>`<p><b>${esc(l.by)}</b> ${esc(l.t)} <span class="note">${agoTxt(l.at).replace("online now","just now")}</span></p>`).join("")}</div>${isOwner()?sureBtn("clearlog","b1","Clear list"):""}`:'<p class="note">Nothing yet</p>'}</div>`}
+ <div class="sec"><h3>What admins did</h3>${L.length?`<div class="alog">${L.map(l=>`<p><b>${esc(l.by)}</b> ${esc(l.t)} <span class="note">${timeAgo(l.at)}</span></p>`).join("")}</div>${isOwner()?sureBtn("clearlog","b1","Clear list"):""}`:'<p class="note">Nothing yet</p>'}</div>`}
 
-function admPlayer(p){const own=p.role==="owner",me=p.uid===NET.me.uid,shown=pinShow.has(p.uid),id=esc(p.uid),off=own||me?"disabled":"";
- return `<button class="b1" data-act="pback">Back to all players</button>
- <div class="sec"><h3>${esc(p.name)}${me?" (you)":""}</h3><div class="kv">${[["Status",p.banned?"Banned":agoTxt(p.at)],["Role",p.role],["Level",p.lvl],["Rebirths",p.rb||0],["Enemies beaten",fmt(p.kills||0)],["Title",(KT.parse(p.title)||{}).n||"None"]].map(([a,b])=>`<span class="note">${a}</span><b>${esc(b)}</b>`).join("")}</div>${p.pin?`<div class="offer"><span class="note">PIN: <b>${shown?esc(p.pin):"****"}</b></span><button class="b1" data-act="pin" data-id="${id}">${shown?"Hide":"See"}</button></div>`:""}</div>
+function admPlayer(p){const own=p.role==="owner",me=p.uid===NET.me.uid,shown=!own&&pinShow.has(p.uid),id=esc(p.uid),off=own||me?"disabled":"";
+ return `<button class="b1" data-act="pback">Back</button>
+ <div class="sec"><h3>${esc(p.name)}${me?" (you)":""}</h3><div class="kv">${[["Status",p.banned?"Banned":stTxt(p)],["Role",p.role],["Level",p.lvl],["Rebirths",p.rb||0],["Enemies beaten",fmt(p.kills||0)],["Title",(KT.parse(p.title)||{}).n||"None"]].map(([a,b])=>`<span class="note">${a}</span><b>${esc(b)}</b>`).join("")}</div>${isOwner()&&p.uid!==NET.me.uid?own?'<p class="note">Owner PINs are hidden from everyone.</p>':`<div class="offer"><span class="note">PIN: <b>${shown?esc(AD.pins[p.uid]||"none saved"):"****"}</b></span><button class="b1" data-act="pin" data-id="${id}">${shown?"Hide":"See"}</button></div>`:""}</div>
  <form class="sec" id="dmForm" data-id="${id}"><h3>Send a private message</h3><input id="dmIn" maxlength="100" placeholder="Only ${esc(p.name)} sees this" autocomplete="off" aria-label="Private message"><button class="b2">Send</button></form>
- <form class="sec" id="lvForm" data-id="${id}"><h3>Set level</h3><div class="offer"><input id="lvIn" type="number" min="1" max="${MAXL}" value="${esc(p.lvl)}" aria-label="New level"><button class="b2">Set</button></div><div class="chips">${[1,100,1000,3000].map(n=>`<button type="button" class="b1" data-lv="${n}">${n}</button>`).join("")}</div></form>
+ <form class="sec" id="lvForm" data-id="${id}"><h3>Set level</h3><div class="offer"><input id="lvIn" type="number" min="1" max="${MAXL}" value="${esc(p.lvl)}" aria-label="New level"><button class="b2">Set</button></div>${fld("After that",`<select id="lvLock">${opts([[0,"They can level up again"],[1,"Stay locked at this level"]])}</select>`)}<div class="chips">${[1,100,1000,3000].map(n=>`<button type="button" class="b1" data-lv="${n}">${n}</button>`).join("")}</div></form>
+ <form class="sec" id="ttForm" data-id="${id}"><h3>Title</h3><div class="tbig plate">${p.title?KT.html(p.title):"No title"}</div>${ttlPick()}<div class="acts"><button class="b2">Give title</button>${p.title?`<button type="button" class="b1" data-act="notitle" data-id="${id}">Take title off</button>`:""}</div></form>
  <div class="sec"><h3>Actions</h3><div class="acts"><button class="b2" data-act="pgive" data-id="${id}">Give something</button><button class="b1" data-act="padm" data-id="${id}" ${off}>${p.role==="admin"?"Remove admin":"Make admin"}</button>${isOwner()?`<button class="b1" data-act="pown" data-id="${id}" ${me?"disabled":""}>${own?"Remove owner":"Make owner"}</button>`:""}${p.banned?`<button class="b1" data-act="pban" data-id="${id}">Unban</button>`:sureBtn("ban:"+id,"b3","Ban",off)}</div></div>
  ${isOwner()?`<div class="sec danger"><h3>Danger</h3><p class="note">Reset puts them back to level 1 but keeps the account. Remove takes them out of the game and the leaderboard. If they log in again they start from zero, so ban them too if they shouldn't come back.</p><div class="acts">${sureBtn("preset:"+id,"b3","Reset progress")}${sureBtn("pdel:"+id,"b3","Remove from game",off)}</div></div>`:""}`}
 
 function admPlayers(){const sel=AD.players.find(p=>p.uid===AD.sel);if(sel)return admPlayer(sel);
- const q=AD.q.toLowerCase(),F={all:()=>true,online:isOn,staff:p=>p.role!=="player",banned:p=>p.banned},S2={lvl:(a,b)=>(b.rb||0)-(a.rb||0)||b.lvl-a.lvl,at:(a,b)=>(b.at||0)-(a.at||0),name:(a,b)=>String(a.name).localeCompare(b.name)};
+ const q=AD.q.toLowerCase(),F={all:()=>true,online:isOn,staff:p=>p.role!=="player",banned:p=>p.banned},S2={lvl:(a,b)=>(b.rb||0)-(a.rb||0)||b.lvl-a.lvl,at:(a,b)=>isOn(b)-isOn(a)||(b.at||0)-(a.at||0),name:(a,b)=>String(a.name).localeCompare(b.name)};
  const all=AD.players.filter(p=>F[AD.flt](p)&&(!q||String(p.name).includes(q))).sort(S2[AD.sort]);
  return `<div class="sec"><input id="pSearch" placeholder="Search name" value="${esc(AD.q)}" autocomplete="off" aria-label="Search players"><div class="stabs four">${[["all","All"],["online","Online"],["staff","Staff"],["banned","Banned"]].map(([k,t])=>`<button class="tg${AD.flt===k?" on":""}" data-act="pflt" data-k="${k}">${t}</button>`).join("")}</div><div class="offer"><select id="pSort" aria-label="Sort players">${opts([["lvl","Highest level first"],["at","Last online first"],["name","A to Z"]],AD.sort)}</select><button class="b1" data-act="prefresh">Refresh</button></div></div>
- <div class="plist">${all.slice(0,100).map(p=>`<button type="button" class="pcard" data-act="popen" data-id="${esc(p.uid)}"><i class="pdot${isOn(p)?" on":""}"></i><span class="pn"><b>${esc(p.name)}</b><small>Lv ${esc(p.lvl)}${p.rb?" · R"+esc(p.rb):""} · ${agoTxt(p.at)}</small></span>${p.banned?'<em class="bad">Banned</em>':p.role!=="player"?`<em>${p.role==="owner"?"Owner":"Admin"}</em>`:""}</button>`).join("")||'<p class="note">Nobody here</p>'}</div>${all.length>100?`<p class="note">Showing 100 of ${all.length}. Search to find the rest.</p>`:""}`}
+ <div class="plist">${all.slice(0,100).map(pRow).join("")||'<p class="note">Nobody here</p>'}</div>${all.length>100?`<p class="note">Showing 100 of ${all.length}. Search to find the rest.</p>`:""}`}
 
-function admGive(){const T=[["*","Everyone ("+AD.players.length+")"],["*on","Everyone online ("+AD.players.filter(isOn).length+")"],[esc(NET.me.uid),`Me (${esc(NET.me.name)})`],...AD.players.filter(p=>p.uid!==NET.me.uid).map(p=>[esc(p.uid),esc(p.name)])];
+const ttlPick=()=>`${fld("Title",`<select id="gfTtl"><option value="">Make my own</option>${KT.T.filter(t=>t.m!=="owner"&&t.m!=="admin").map(t=>`<option value="${t.n}">${t.n}</option>`).join("")}</select>`)}<div id="gfOwn">${fld("Text",'<input id="gfTxt" maxlength="24" placeholder="Up to 24 letters" autocomplete="off">')}${fld("Font",`<select id="gfFont">${KT.FONTS.map((f,i)=>`<option value="${i}">${f.n}</option>`).join("")}</select>`)}${fld("Colors",`<select id="gfCol">${KT.COLORS.map((c,i)=>`<option value="${i}">${c.n}</option>`).join("")}</select>`)}</div><div class="tbig plate" id="gfPrev"></div>`;
+const ttlVal=()=>$("gfTtl").value||($("gfTxt").value.trim()?`*${$("gfFont").value}|${$("gfCol").value}|${$("gfTxt").value.trim()}`:"");
+function ttlSync(){$("gfOwn").hidden=!!$("gfTtl").value;$("gfPrev").innerHTML=KT.html(ttlVal())}
+function ttlBind(){for(const x of["gfTtl","gfFont","gfCol"])$(x).onchange=ttlSync;$("gfTxt").oninput=ttlSync;ttlSync()}
+function admGive(){const T=[["*","Everyone ("+AD.players.length+")"],["*on","Everyone online or idle ("+AD.players.filter(isOn).length+")"],[esc(NET.me.uid),`Me (${esc(NET.me.name)})`],...AD.players.filter(p=>p.uid!==NET.me.uid).map(p=>[esc(p.uid),esc(p.name)])];
  return `<form class="sec" id="giftForm"><h3>Give something</h3>${fld("Who",`<select id="gfTo">${opts(T,AD.to||esc(NET.me.uid))}</select>`)}${fld("What",`<select id="gfType">${opts(GIFTS)}</select>`)}
  <div data-for="amt">${fld("Amount",'<input id="gfAmt" type="number" min="0" value="100000">')}<div class="chips" id="gfChips"></div></div>
  <div data-for="fruit">${fld("Fruit",`<select id="gfFruit">${fruitOpts}</select>`)}</div><div data-for="pet">${fld("Pet",`<select id="gfPet">${petOpts}</select>`)}</div>
  <div data-for="tier">${fld("Rarity",`<select id="gfTier">${tierOpts}</select>`)}${fld("Enchants",`<select id="gfEn"><option value="0">None</option><option value="1">3 max enchants</option></select>`)}</div>
- <div data-for="title">${fld("Title",`<select id="gfTtl"><option value="">Make my own</option>${KT.T.filter(t=>t.m!=="owner"&&t.m!=="admin").map(t=>`<option value="${t.n}">${t.n}</option>`).join("")}</select>`)}<div id="gfOwn">${fld("Text",'<input id="gfTxt" maxlength="24" placeholder="Up to 24 letters" autocomplete="off">')}${fld("Font",`<select id="gfFont">${KT.FONTS.map((f,i)=>`<option value="${i}">${f.n}</option>`).join("")}</select>`)}${fld("Colors",`<select id="gfCol">${KT.COLORS.map((c,i)=>`<option value="${i}">${c.n}</option>`).join("")}</select>`)}</div><div class="tbig" id="gfPrev"></div></div>
+ <div data-for="title">${ttlPick()}</div>
  <div data-for="mins">${fld("How long",`<select id="gfMin">${opts([...MINS,[0,"No time limit"]],10)}</select>`)}</div>
  <button class="b2">Send</button><div class="msg" id="gfMsg" aria-live="polite"></div><p class="note">Offline players get it the next time they play.</p></form>`}
 
@@ -426,7 +452,7 @@ function admSet(){const lk=G.lock&&G.lock.on;
  ${isOwner()?`<form class="sec danger" id="resetForm"><h3>Reset everyone</h3><p class="note">Wipes every player back to level 1 with nothing, and clears the leaderboard. Codes, roles and bans stay. Can't be undone.</p><input id="resetIn" placeholder="Type RESET to confirm" autocomplete="off" aria-label="Type RESET to confirm"><button class="b3">Reset everyone</button><div class="msg" id="resetMsg" aria-live="polite"></div></form>`:""}
  ${NET.online?"":'<button class="b1" data-act="logout">Log out of admin</button>'}`}
 
-function adminHTML(){return `<p class="note">You're ${isOwner()?"an owner":"an admin"}${NET.online?"":" (offline test: only this device)"}.</p><nav class="stabs atabs">${ATABS.map(([k,t])=>`<button class="tg${AD.tab===k?" on":""}" data-at="${k}">${t}</button>`).join("")}</nav>${{home:admHome,players:admPlayers,give:admGive,codes:admCodes,events:admEvents,msgs:admMsgs,set:admSet}[AD.tab]()}`}
+function adminHTML(){return `<p class="note">You're ${isOwner()?"an owner":"an admin"}${NET.online?"":" (offline test: only this device)"}.</p><nav class="stabs atabs">${ATABS.map(([k,t])=>`<button class="tg${AD.tab===k?" on":""}" data-at="${k}">${t}</button>`).join("")}</nav>${{home:admHome,online:admOnline,players:admPlayers,give:admGive,codes:admCodes,events:admEvents,msgs:admMsgs,set:admSet}[AD.tab]()}`}
 
 let admDrawn="";
 function admSnap(){const o={};for(const e of $("wb").querySelectorAll("input[id],select[id]"))o[e.id]=e.value;for(const e of $("wb").querySelectorAll(".msg[id]"))o[e.id]=e.textContent;return o}
@@ -439,7 +465,7 @@ function admClick(d){const a=d.act,P=AD.players.find(x=>x.uid===d.id),again=p=>p
   if(k==="clearlog"){adm(NET.setGlobal("log",null));return}
   if(!T)return;
   if(k==="ban"&&T.role!=="owner")again(adm(NET.setBan(uid,true),`banned ${T.name}`,`${T.name} BANNED`));
-  if(k==="preset"&&isOwner())again(adm(NET.gift(uid,{type:"reset",from:NET.me.name}),`reset ${T.name}`,`${T.name} RESET`));
+  if(k==="preset"&&isOwner())again(adm(sendGift(uid,{type:"reset",from:NET.me.name}),`reset ${T.name}`,`${T.name} RESET`));
   if(k==="pdel"&&isOwner()&&T.role!=="owner")adm(NET.removePlayer(uid),`removed ${T.name} from the game`,`${T.name} REMOVED`).then(ok=>{if(ok){AD.sel=null;AD.players=AD.players.filter(x=>x.uid!==uid);renderWin();refreshAdmin()}});
   renderWin();return}
  if(a==="logout"){NET.logout();closeWin();return}
@@ -459,26 +485,28 @@ function admClick(d){const a=d.act,P=AD.players.find(x=>x.uid===d.id),again=p=>p
  if(a==="delcode"){adm(NET.deleteCode(d.c),`deleted code ${d.c}`).then(ok=>{if(ok){delete AD.codes[d.c];renderWin()}});return}
  if(a==="prefresh"){refreshAdmin();toast("Refreshed");return}
  if(a==="pflt"){AD.flt=d.k;renderWin();return}
- if(a==="pback"){AD.sel=null;renderWin();return}
- if(a==="popen"){AD.sel=d.id;renderWin();$("wb").scrollTop=0;return}
+ if(a==="pback"){AD.sel=null;AD.tab=AD.back||"players";renderWin();return}
+ if(a==="popen"){AD.sel=d.id;AD.back=AD.tab;AD.tab="players";renderWin();$("wb").scrollTop=0;return}
  if(a==="pgive"){AD.to=d.id;AD.tab="give";AD.sel=null;renderWin();return}
- if(a==="pin"){pinShow.has(d.id)?pinShow.delete(d.id):pinShow.add(d.id);renderWin();return}
+ if(a==="pin"){if(!isOwner()||!P||P.role==="owner")return;if(pinShow.has(d.id)){pinShow.delete(d.id);delete AD.pins[d.id];renderWin();return}NET.pin(d.id).then(v=>{AD.pins[d.id]=v;pinShow.add(d.id);renderWin()}).catch(()=>toast("This PIN is hidden"));return}
  if(!P)return;
+ if(a==="notitle"){adm(sendGift(P.uid,{type:"notitle",from:NET.me.name}),`took off ${P.name}'s title`,"TITLE TAKEN OFF").then(ok=>{if(ok){P.title=null;renderWin()}});return}
  if(a==="padm"&&P.role!=="owner"){const on=P.role==="admin";again(adm(NET.setRole(P.uid,on?null:"admin"),`${on?"removed admin from":"made admin:"} ${P.name}`))}
  if(a==="pown"&&isOwner()){const on=P.role==="owner";again(adm(NET.setRole(P.uid,on?null:"owner"),`${on?"removed owner from":"made owner:"} ${P.name}`))}
  if(a==="pban")again(adm(NET.setBan(P.uid,false),`unbanned ${P.name}`))}
 
 function bindAdmin(){
  const af=$("annForm");if(af)af.onsubmit=e=>{e.preventDefault();const t=$("annIn").value.trim();if(!t)return;adm(NET.setGlobal("ann",{t,at:snow(),by:NET.me.name,d:+$("annD").value}),`announced: ${t}`);closeWin()};
- const dm=$("dmForm");if(dm)dm.onsubmit=e=>{e.preventDefault();const t=$("dmIn").value.trim(),P=AD.players.find(x=>x.uid===dm.dataset.id);if(!t||!P)return;adm(NET.gift(P.uid,{type:"msg",t,from:NET.me.name}),null,"MESSAGE SENT").then(ok=>{if(ok&&$("dmIn"))$("dmIn").value=""})};
+ const dm=$("dmForm");if(dm)dm.onsubmit=e=>{e.preventDefault();const t=$("dmIn").value.trim(),P=AD.players.find(x=>x.uid===dm.dataset.id);if(!t||!P)return;adm(sendGift(P.uid,{type:"msg",t,from:NET.me.name}),null,"MESSAGE SENT").then(ok=>{if(ok&&$("dmIn"))$("dmIn").value=""})};
  const lv=$("lvForm");if(lv){for(const b of lv.querySelectorAll("[data-lv]"))b.onclick=()=>$("lvIn").value=b.dataset.lv;
-  lv.onsubmit=e=>{e.preventDefault();const P=AD.players.find(x=>x.uid===lv.dataset.id),n=Math.min(MAXL,Math.max(1,Math.floor(+$("lvIn").value||1)));if(P)adm(NET.gift(P.uid,{type:"level",amt:n,from:NET.me.name}),`set ${P.name} to level ${n}`,`${P.name} IS NOW LEVEL ${n}`)}}
+  lv.onsubmit=e=>{e.preventDefault();const P=AD.players.find(x=>x.uid===lv.dataset.id),n=Math.min(MAXL,Math.max(1,Math.floor(+$("lvIn").value||1)));if(P)adm(sendGift(P.uid,{type:"level",amt:n,lock:$("lvLock").value==="1",from:NET.me.name}),`set ${P.name} to level ${n}${$("lvLock").value==="1"?" and locked it":""}`,`${P.name} SET TO LEVEL ${n}`).then(ok=>{if(ok){P.lvl=n;renderWin();setTimeout(refreshAdmin,14000)}})}}
+ const tf=$("ttForm");if(tf){ttlBind();tf.onsubmit=e=>{e.preventDefault();const P=AD.players.find(x=>x.uid===tf.dataset.id),v=ttlVal();if(!P)return;if(!v){toast("Write the title first");return}
+  const g={type:"title",val:v,from:NET.me.name};adm(sendGift(P.uid,g),`gave ${P.name}: ${giftLabel(g)}`,"TITLE SENT!").then(ok=>{if(ok){P.title=v;renderWin()}})}}
  const so=$("pSort");if(so)so.onchange=()=>{AD.sort=so.value;renderWin()};
  const bk=$("boK");if(bk){const f=()=>$("boXW").hidden=bk.value==="free";bk.onchange=f;f()}
- const ttlVal=()=>$("gfTtl").value||($("gfTxt").value.trim()?`*${$("gfFont").value}|${$("gfCol").value}|${$("gfTxt").value.trim()}`:"");
  const gf=$("giftForm");if(gf){const kind=()=>(GIFTS.find(g=>g[0]===$("gfType").value)||GIFTS[0])[2];
-  const sync=()=>{const k=kind();for(const x of gf.querySelectorAll("[data-for]"))x.hidden=x.dataset.for!==k;if(k==="title"){$("gfOwn").hidden=!!$("gfTtl").value;$("gfPrev").innerHTML=KT.html(ttlVal())||""}const big=["money","tmoney","xp"].includes($("gfType").value);$("gfChips").innerHTML=(big?[1e4,1e6,1e9,1e12]:[1,10,100,1000]).map(n=>`<button type="button" class="b1" data-chip="${n}">${fmt(n)}</button>`).join("")};
-  for(const x of["gfTtl","gfFont","gfCol"])$(x).onchange=()=>sync();$("gfTxt").oninput=()=>sync();$("gfTo").onchange=()=>{AD.to=$("gfTo").value};$("gfType").onchange=()=>{const t=$("gfType").value;if(GIFT_DEF[t])$("gfAmt").value=GIFT_DEF[t];sync()};$("gfChips").onclick=e=>{const c=e.target.closest("[data-chip]");if(c)$("gfAmt").value=c.dataset.chip};sync();
+  const sync=()=>{const k=kind();for(const x of gf.querySelectorAll("[data-for]"))x.hidden=x.dataset.for!==k;if(k==="title")ttlSync();const big=["money","tmoney","xp"].includes($("gfType").value);$("gfChips").innerHTML=(big?[1e4,1e6,1e9,1e12]:[1,10,100,1000]).map(n=>`<button type="button" class="b1" data-chip="${n}">${fmt(n)}</button>`).join("")};
+  ttlBind();$("gfTo").onchange=()=>{AD.to=$("gfTo").value};$("gfType").onchange=()=>{const t=$("gfType").value;if(GIFT_DEF[t])$("gfAmt").value=GIFT_DEF[t];sync()};$("gfChips").onclick=e=>{const c=e.target.closest("[data-chip]");if(c)$("gfAmt").value=c.dataset.chip};sync();
   gf.onsubmit=e=>{e.preventDefault();const t=$("gfType").value,k=kind(),g={type:t,from:NET.me.name};
    if(k==="amt")g.amt=Math.max(t==="rebirth"?0:1,Math.floor(+$("gfAmt").value||0));else if(k==="fruit")g.val=$("gfFruit").value;else if(k==="pet")g.val=$("gfPet").value;else if(k==="tier"){g.val=+$("gfTier").value;g.v3=1;if($("gfEn").value==="1")g.en=1}else if(k==="mins")g.min=+$("gfMin").value;else if(k==="title"){g.val=ttlVal();if(!g.val){$("gfMsg").textContent="Write the title first";return}}
    if(t==="kt1"||t==="kt0"){g.type="kt";g.val=t==="kt1"}
@@ -486,7 +514,7 @@ function bindAdmin(){
    const to=$("gfTo").value,name=$("gfTo").options[$("gfTo").selectedIndex].text,ids=to==="*"?AD.players.map(p=>p.uid):to==="*on"?AD.players.filter(isOn).map(p=>p.uid):[to];
    if(to==="*"&&!NET.online)ids.push(NET.me.uid);
    if(!ids.length){$("gfMsg").textContent="Nobody to send it to";return}
-   adm(Promise.all(ids.map(u=>NET.gift(u,g))),`gave ${name.replace(/ \(\d+\)$/,"")}: ${giftLabel(g)}`).then(ok=>{const m=$("gfMsg");if(m)m.textContent=ok?`Sent ${giftLabel(g)} to ${name}`:"Not allowed"})}}
+   adm(Promise.all(ids.map(u=>sendGift(u,g))),`gave ${name.replace(/ \(\d+\)$/,"")}: ${giftLabel(g)}`).then(ok=>{const m=$("gfMsg");if(m)m.textContent=ok?`Sent ${giftLabel(g)} to ${name}`:"Not allowed"})}}
 }
 let toldFx=0,toldRain=0;
 function globalFx(){if(!started)return;const f=G.fx;
@@ -521,8 +549,8 @@ function renderWin(){const k=openWin,wb=$("wb");if(!k)return;let h="";
   <div class="rbg"><div class="sec"><h3>You get, forever</h3><p class="note">+40% damage<br>+40% money<br>+30% Exp<br>25 Gems</p></div><div class="sec"><h3>You keep</h3><p class="note">Fruits and mastery<br>Swords, armor, gear<br>Pets and crew<br>Gems and awards</p></div><div class="sec danger"><h3>You lose</h3><p class="note">Level and money<br>Island progress<br>Spent stat points</p></div></div>
   ${rbAsk&&ok?`<button class="b3" data-act="rbgo">Yes, rebirth now</button>`:`<button class="b2" data-act="rbask" ${ok?"":"disabled"}>${ok?"Rebirth":`Reach level ${need} first`}</button>`}${S.rb?`<p class="note">Now: +${40*S.rb}% damage, +${40*S.rb}% money, +${30*S.rb}% Exp</p>`:""}`}
  else if(k==="awards"){h=`<div class="sec"><h3>Awards ${S.ach.length}/${ACH.length}</h3>${[...ACH].sort((a,b)=>{const s=x=>S.ach.includes(x.id)?2:achVal(x.m)>=x.g?0:1;return s(a)-s(b)}).map(a=>{const got=S.ach.includes(a.id),v=Math.min(a.g,achVal(a.m)),ok=v>=a.g;return `<div class="isl${got?" lock":""}"><div style="flex:1"><b>${a.n}</b><p class="note">${a.d}</p>${got?"":`<div class="qbar"><i style="width:${v/a.g*100}%"></i></div><p class="note">${fmt(v)}/${fmt(a.g)}</p>`}</div><button class="${ok&&!got?"b2":"b1"}" data-ach="${a.id}" ${ok&&!got?"":"disabled"}>${got?"Done":a.gems+" Gems"}</button></div>`}).join("")}</div>`}
- else if(k==="titles"){const mine=[...S.ttl.filter(v=>v[0]==="*").map(v=>({v,...KT.parse(v)})),...KT.T.map(t=>({v:t.n,...t}))],has=t=>t.v[0]==="*"||hasTitle(t);mine.sort((a,b)=>has(b)-has(a));
-  h=`<div class="sec ctr"><span class="note">Your title</span><div class="tbig">${S.title?KT.html(S.title):"None"}</div>${S.title?'<button class="b1" data-title="">Take it off</button>':""}</div><p class="note">Shows over your pirate and next to your name on the leaderboard.</p><div class="grid tgrid">${mine.map(t=>{const ok=has(t),on=S.title===t.v;return `<div class="card ctr${on?" on":""}${ok?"":" lockt"}">${KT.html(t)}<span class="note">${t.d}</span><button class="${on?"b1":"b2"}" data-title="${esc(t.v)}" ${ok&&!on?"":"disabled"}>${on?"Wearing":ok?"Wear":"Locked"}</button></div>`}).join("")}</div>`}
+ else if(k==="titles"){const all=[...S.ttl.filter(v=>v[0]==="*").map(v=>({v,...KT.parse(v),c:"special"})),...KT.T.map(t=>({v:t.n,...t}))],has=t=>t.v[0]==="*"||hasTitle(t),own=all.filter(has),L=ttab==="mine"?own:all.filter(t=>t.c===ttab).sort((a,b)=>has(b)-has(a));
+  h=`<div class="sec ctr"><span class="note">Your title</span><div class="tbig plate">${S.title?KT.html(S.title):"None"}</div>${S.title?'<button class="b1" data-title="">Take it off</button>':""}</div><div class="stabs ttabs">${[["mine",`Mine (${own.length})`],["level","Level"],["fight","Fighting"],["loot","Loot"],["fun","Funny"],["emoji","Emoji"],["special","Special"]].map(([x,n])=>`<button class="tg${ttab===x?" on":""}" data-tt="${x}">${n}</button>`).join("")}</div><div class="tlist">${L.map(t=>{const ok=has(t),on=S.title===t.v,p=t.m&&t.g>1&&!ok?` · ${fmt(achVal(t.m))}/${fmt(t.g)}`:"";return `<div class="trow${on?" on":""}${ok?"":" lockt"}"><div class="plate">${KT.html(t)}</div><span class="note">${t.d}${p}</span><button class="${on?"b1":"b2"}" data-title="${esc(t.v)}" ${ok&&!on?"":"disabled"}>${on?"Wearing":ok?"Wear":"Locked"}</button></div>`}).join("")}</div>`}
  else if(k==="settings")h=`<div class="sec">${[["snd","Hit sounds","Short sounds when you hit. Admin sounds still play."],["shake","Screen shake","The fight shakes when you hit."],["autosell","Auto-sell equipment","Sells drops you aren't wearing or enchanting. When off, the best 30 are kept."]].map(([o,n,t])=>`<div class="offer"><div><b>${n}</b><p class="note">${t}</p></div><button class="${S.opt[o]?"b2":"b1"}" data-opt="${o}" aria-pressed="${!!S.opt[o]}">${S.opt[o]?"On":"Off"}</button></div>`).join("")}</div>`;
  else if(k==="back"&&backRes)h=`<div class="sec ctr"><h3>Your crew kept fighting</h3><p class="big">+$${fmt(backRes.gold)}</p><p class="note">You were away for ${backRes.sec>=3600?(backRes.sec/3600).toFixed(1)+" hours":Math.round(backRes.sec/60)+" minutes"}.</p><button class="b2" data-act="backok">Collect</button></div>`;
  else if(k==="update")h=`<div class="sec" style="text-align:center"><h3>Update ${esc(G.update.ver)} is here!</h3><p class="note">${esc(G.update.text)}</p></div><button class="b2" data-act="updok">Let's go</button>`;
@@ -607,8 +635,8 @@ setInterval(()=>{if(!playing){draw();return}const t=now(),cr=crewRate(),h=ench("
  if(isBoss()){if(!S.bossEnd)startBoss();
   if(isWB()&&enraged())S.hp=Math.min(maxHp(),S.hp+maxHp()*.001);
   if(t>=S.nextHit){S.nextHit=t+2000;const d=bossHit();S.php-=d;efx("lunge");anim($("pl"),"ouch");pop("-"+fmt(d),"ouch",null,$("arena").clientHeight*.2);const fl=$("flash");fl.classList.add("on");setTimeout(()=>fl.classList.remove("on"),60)}
-  if(S.php<=0){S.php=maxP();S.hp=maxHp();startBoss();toast("YOU WERE DEFEATED");log(`${isl().boss} knocked you out!`)}
-  else if(t>S.bossEnd&&S.hp>0){S.hp=maxHp();startBoss();toast(`${isl().boss} ESCAPED!`);log(`${isl().boss} escaped. Try again!`)}}
+  if(S.php<=0){S.php=maxP();S.hp=maxHp();startBoss();S.st.die++;toast("YOU WERE DEFEATED");log(`${isl().boss} knocked you out!`)}
+  else if(t>S.bossEnd&&S.hp>0){S.hp=maxHp();startBoss();S.st.esc++;toast(`${isl().boss} ESCAPED!`);log(`${isl().boss} escaped. Try again!`)}}
  else S.php=Math.min(maxP(),S.php+maxP()*.005);
  const key=(S.title||"")+(raid?"r"+raid.f:"")+(nextIsle()&&canGo(nextIsle().i)?"s":"")+S.petOn.join()+S.isle+"-"+S.tgt+"-"+bossOpen()+"-"+isBoss()+"-"+enraged()+"-"+S.fruit+"-"+S.sword+"-"+S.armor+"-"+S.fruits.length;if(key!==lastKey){lastKey=key;paintWorld();drawTargets()}
  const hk=[S.fruit,S.sword,S.fruits.length].join("|");if(hk!==hotKey){hotKey=hk;drawHot()}
@@ -617,13 +645,13 @@ const SAVE_VER=2;
 function load(d){if(d&&(d.v!==SAVE_VER||(G.reset&&d.resetSeen!==G.reset)))d=null;S=Object.assign(fresh(),d&&d.seeds!==undefined?d:{});S.v=SAVE_VER;const oldTiers=!S.r3;S.r3=1;if(G.reset)S.resetSeen=G.reset;if(!ISL[S.isle])S.isle=0;if(!(S.tgt>=0&&S.tgt<=3))S.tgt=0;S.prog=S.prog||{};if(!S.boost)S.boost={money:0,dmg:0};for(const k of["elv","adm","players","role","codes","wave"])delete S[k];S.lvl=Math.min(MAXL,S.lvl);S.fruits=(Array.isArray(S.fruits)?S.fruits:S.fruits&&typeof S.fruits==="object"?Object.values(S.fruits):[]).filter(fruitOf);if(S.fruit&&!fruitOf(S.fruit))S.fruit=null;S.used=S.used||[];S.sp=Object.assign({str:0,vit:0,fru:0,luck:0},S.sp||{});S.mast=S.mast||{};S.daily=S.daily||{last:"",streak:0};const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):v&&typeof v==="object"?Object.values(v):[];S.gear=arr(S.gear).filter(g=>g&&g.kind);for(const g of S.gear){g.ench=arr(g.ench);if(oldTiers&&g.tier===99)g.tier=TOP}S.cleared=arr(S.cleared);S.used=arr(S.used);S.quests=arr(S.quests);S.qn=S.qn||0;const D=fresh();for(const k of["awk","pets","crew"])S[k]=S[k]&&typeof S[k]==="object"?S[k]:{};for(const k of["raid","st","opt"])S[k]=Object.assign(D[k],S[k]||{});S.found=[...new Set([...arr(S.found),...S.fruits])].filter(fruitOf);for(const id of Object.keys(S.pets))if(!PETS.some(p=>p.id===id))delete S.pets[id];S.petOn=[...new Set(arr(S.petOn))].filter(id=>S.pets[id]).slice(0,3);S.ach=arr(S.ach);S.ttl=arr(S.ttl);S.rb=S.rb||0;S.top=Math.max(S.top||1,S.lvl);raid=null;combo={n:0,at:0};fillQuests();
  if(S.tgt===3)S.tgt=2;if(!S.hp||S.hp>maxHp())S.hp=maxHp();S.php=maxP()}
 function setAdmin(){const b=$("adminBtn");if(b)b.hidden=NET.online&&!staff()}
-const _openW=openW;openW=k=>{_openW(k);if(k==="admin")refreshAdmin();if(k==="leader")refreshBoard()};
+const _openW=openW;openW=k=>{_openW(k);if(k==="admin")refreshAdmin();watchStatus();if(k==="leader")refreshBoard()};
 let pendingGifts=[],banned=false;
 NET.ev.global.on(g=>{const prev=G.sound,prevReset=G.reset;G=g;pollWatch();pollKey="";drawPoll();if(started&&g.reset&&g.reset!==prevReset&&S.resetSeen!==g.reset){load(null);lastKey="";closeWin();paintWorld();drawHot();draw();save();toast("THE SEAS WERE RESET!");log("An owner reset everyone. Fresh start!")}if(g.sound&&g.sound.at&&(!prev||prev.at!==g.sound.at)&&snow()-g.sound.at<8000&&started)sfx(g.sound.k);$("verT").textContent=G.update.ver;if(openWin==="admin"&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.closest("#wb")))renderWin()});
 NET.ev.global.on(()=>{applyLock();globalFx()});
 NET.ev.gift.on(g=>{if(started)applyGift(g);else pendingGifts.push(g)});
 NET.ev.ban.on(b=>{banned=b;$("banned").hidden=!b;if(b){playing=false;closeWin()}});
-NET.ev.role.on(()=>{setAdmin();applyLock();if(openWin==="admin"){refreshAdmin();renderWin()}});
+NET.ev.role.on(()=>{setAdmin();applyLock();if(openWin==="admin"){refreshAdmin();renderWin()}watchStatus()});
 setInterval(flush,NET.online?10000:3000);
 addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
 $("titleHat").innerHTML=ico("hat","#2a2a2a");

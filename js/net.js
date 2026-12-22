@@ -53,7 +53,20 @@ function FireNet() {
     }
     return attach(cred.user);
   };
-  N.logout = () => auth.signOut().then(() => location.reload());
+  // online / idle / offline, only readable by admins and owners
+  let mode = null, since = 0;
+  const statRef = () => db.ref("status/" + N.me.uid);
+  const pushStatus = () => { if (N.me && mode) statRef().set({ s: mode, at: TS, since: Math.min(since, N.serverNow() - 1000) }).catch(() => {}); };
+  const armOff = () => { if (N.me && mode) return statRef().onDisconnect().set({ s: "off", at: TS, since: TS }).catch(() => {}); };
+  db.ref(".info/connected").on("value", s => { if (s.val() && mode) { armOff(); pushStatus(); } });
+  setInterval(pushStatus, 60000);
+  N.setStatus = m => { if (!N.me || m === mode) return; const first = !mode; mode = m; since = N.serverNow(); if (first) armOff(); pushStatus(); };
+  N.onStatus = (cb, fail) => { const ref = db.ref("status"), f = s => cb(s.val() || {}); ref.on("value", f, () => fail && fail()); return () => ref.off("value", f); };
+  N.pin = async uid => { const v = (await db.ref("pins/" + uid).get()).val(); return v ? v.pin : null; };
+  N.logout = async () => {
+    if (N.me && mode) { mode = null; await statRef().set({ s: "off", at: TS, since: TS }).catch(() => {}); }
+    await auth.signOut(); location.reload();
+  };
 
   N.loadSave = async () => (await db.ref("saves/" + N.me.uid).get()).val();
   N.save = S => {
@@ -71,9 +84,8 @@ function FireNet() {
   };
   N.players = async () => {
     const [p, r, b] = await Promise.all(["players", "roles", "bans"].map(k => db.ref(k).get()));
-    const pins = N.me.role === "owner" ? (await db.ref("pins").get()).val() || {} : {};
     const P = p.val() || {}, R = r.val() || {}, B = b.val() || {};
-    return Object.entries(P).map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, at: v.at || 0, kills: v.kills || 0, rb: v.rb || 0, title: v.title || null, role: R[uid] || "player", banned: !!B[uid], pin: pins[uid] ? pins[uid].pin : null }));
+    return Object.entries(P).map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, at: v.at || 0, kills: v.kills || 0, rb: v.rb || 0, title: v.title || null, role: R[uid] || "player", banned: !!B[uid] }));
   };
   N.setRole = (uid, role) => db.ref("roles/" + uid).set(role || null);
   N.setBan = (uid, on) => db.ref("bans/" + uid).set(on ? { by: N.me.name, at: TS } : null);
@@ -105,7 +117,7 @@ function FireNet() {
   N.resetAll = async t => { await db.ref("players").remove(); await db.ref("global/reset").set(t); };
   N.gift = (uid, g) => db.ref("gifts/" + uid).push(g);
   // the gift wipes their save the next time they play; only the player can delete their own save
-  N.removePlayer = async uid => { await db.ref("gifts/" + uid).push({ type: "removed" }); await db.ref("roles/" + uid).remove(); await db.ref("players/" + uid).remove(); };
+  N.removePlayer = async uid => { await db.ref("gifts/" + uid).push({ type: "removed" }); await db.ref("roles/" + uid).remove(); await db.ref("players/" + uid).remove(); await db.ref("status/" + uid).remove().catch(() => {}); };
   N.wipe = () => Promise.all([db.ref("saves/" + N.me.uid).remove(), db.ref("players/" + N.me.uid).remove()]);
   N.vote = (id, i) => db.ref("votes/" + id + "/" + N.me.uid).set(i);
   N.onVotes = (id, cb) => { const ref = db.ref("votes/" + id), f = s => cb(s.val() || {}); ref.on("value", f, () => cb({})); return () => ref.off("value", f); };
@@ -135,7 +147,7 @@ function LocalNet() {
   N.loadSave = async () => { try { return JSON.parse(localStorage.getItem("kfruit")); } catch (e) { return null; } };
   N.save = S => { try { localStorage.setItem("kfruit", JSON.stringify(S)); } catch (e) {} D.players.local = { name: "you", lvl: S.lvl, rb: S.rb || 0, title: S.title || null }; put(); };
   N.leaderboard = async () => Object.entries(D.players).filter(([u]) => !D.bans[u]).map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, rb: v.rb || 0, title: v.title || null }));
-  N.players = async () => Object.entries(D.players).filter(([u]) => u !== "local").map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, at: v.at || 0, kills: v.kills || 0, rb: v.rb || 0, title: v.title || null, role: D.roles[uid] || "player", banned: !!D.bans[uid], pin: N.me.role === "owner" && D.pins[uid] ? D.pins[uid].pin : null }));
+  N.players = async () => Object.entries(D.players).filter(([u]) => u !== "x").map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, at: v.at || 0, kills: v.kills || 0, rb: v.rb || 0, title: v.title || null, role: D.roles[uid] || "player", banned: !!D.bans[uid] }));
   N.setRole = async (u, r) => { if (r) D.roles[u] = r; else delete D.roles[u]; put(); };
   N.setBan = async (u, on) => { if (on) D.bans[u] = 1; else delete D.bans[u]; put(); };
   N.codes = async () => D.codes;
@@ -151,6 +163,11 @@ function LocalNet() {
   N.setGlobal = async (k, v) => { const [a, b] = k.split("/"); if (b) { D.global[a] = Object.assign({}, D.global[a]); if (v === null) delete D.global[a][b]; else D.global[a][b] = v; } else D.global[k] = v; put(); pubG(); };
   N.resetAll = async t => { Object.keys(D.players).filter(u => !u.startsWith("sample")).forEach(u => delete D.players[u]); D.redeemed = {}; D.global.reset = t; put(); pubG(); };
   N.gift = async (u, g) => { if (u === "local") N.ev.gift.emit(g); };
+  let mode = "on", since = Date.now(), statCb = null;
+  const statAll = () => ({ local: { s: mode, at: Date.now(), since }, sample0: { s: "on", at: Date.now(), since: Date.now() - 12 * 6e4 }, sample1: { s: "idle", at: Date.now(), since: Date.now() - 7 * 6e4 }, sample2: { s: "off", at: Date.now() - 18e6, since: Date.now() - 18e6 } });
+  N.setStatus = m => { if (m === mode) return; mode = m; since = Date.now(); if (statCb) statCb(statAll()); };
+  N.onStatus = cb => { statCb = cb; setTimeout(() => cb(statAll())); return () => { statCb = null; }; };
+  N.pin = async u => D.pins[u] ? D.pins[u].pin : null;
   N.removePlayer = async u => { delete D.players[u]; delete D.roles[u]; put(); };
   N.wipe = async () => localStorage.removeItem("kfruit");
   const voteCbs = {};

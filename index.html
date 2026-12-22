@@ -580,13 +580,34 @@ input,select{background:#fff8e6;color:#3b2210;border:3px solid var(--rim)}
 #gfOwn{display:grid;gap:8px}#gfOwn[hidden]{display:none}.lb .tt{--ts:15px}
 .tt.long{--ts:13px}.pltt .tt.long{--ts:15px}.tbig .tt.long{--ts:22px}@media(max-width:699px){.rc .rn{font-size:13px}.tt.long{--ts:12px}}
 .enemy{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.enemy *{pointer-events:none}
+.pdot.on{background:#3fd94a}.pdot.idle{background:#ffc400}.pdot.off{background:#a08a68}.stats4{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:699px){.stats4 .note{font-size:11px}}@media(min-width:900px){.wide .atabs{grid-template-columns:repeat(8,1fr)}}
+.plate{background:linear-gradient(#1b1a2c,#0f0e1a);border:3px solid var(--rim);border-radius:8px;color:#fff;padding:6px 10px;display:grid;place-items:center;overflow:hidden}
+.rn.gw{color:#ffffff;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #9fc4ff,0 0 10px #9fc4ff,0 0 16px #9fc4ff}.rn.gw::before{content:none}
+.rn.gb{color:#8fc0ff;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #1f6bff,0 0 10px #1f6bff,0 0 16px #1f6bff}.rn.gb::before{content:none}
+.rn.gc{color:#7df6ff;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #00a8c8,0 0 10px #00a8c8,0 0 16px #00a8c8}.rn.gc::before{content:none}
+.rn.gg{color:#7dff8a;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #0c9a3a,0 0 10px #0c9a3a,0 0 16px #0c9a3a}.rn.gg::before{content:none}
+.rn.gy{color:#ffe95a;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #d08a00,0 0 10px #d08a00,0 0 16px #d08a00}.rn.gy::before{content:none}
+.rn.go{color:#ff9a3a;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #c23a00,0 0 10px #c23a00,0 0 16px #c23a00}.rn.go::before{content:none}
+.rn.gr{color:#ff4a4a;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #a80000,0 0 10px #a80000,0 0 16px #a80000}.rn.gr::before{content:none}
+.rn.gp{color:#c38aff;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #6a1ae0,0 0 10px #6a1ae0,0 0 16px #6a1ae0}.rn.gp::before{content:none}
+.rn.gk{color:#ff9ae8;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #d01a9a,0 0 10px #d01a9a,0 0 16px #d01a9a}.rn.gk::before{content:none}
+.rn.gd{color:#8a90b8;-webkit-text-stroke:0;text-shadow:0 0 2px #0a0a14,0 0 4px #2a2f5a,0 0 10px #2a2f5a,0 0 16px #2a2f5a}.rn.gd::before{content:none}
+.rn.emo{-webkit-text-stroke:0;color:#fff}.rn.emo::before{content:none}.tt.emo{font-size:calc(var(--ts,17px)*1.5)}
+.tt.ft13,.tt.ft14{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;font-size:var(--ts,17px)}.tt.ft15,.tt.ft16{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:calc(var(--ts,17px)*1.05)}.tt.ft14,.tt.ft16{font-style:italic}
+.tt.xl{--ts:12px}.pltt .tt.xl{--ts:13px}.tbig .tt.xl{--ts:17px}
+.ttabs{grid-template-columns:repeat(4,minmax(0,1fr))}.ttabs .tg{min-height:40px}
+.tlist{display:grid;gap:8px}.trow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;background:linear-gradient(#f7e6b8,#e9cf8e);border:3px solid var(--rim);border-radius:8px;padding:6px 8px}.trow.on{box-shadow:0 0 0 3px var(--gold2)}.trow .plate{min-height:44px;padding:4px 6px}
+@media(max-width:699px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .plate{grid-column:1/-1}}
+@media(max-width:699px){.pltt .tt.xl{--ts:9px}}
+.plate .tt{justify-self:center}.trow.lockt .tt{opacity:.75;filter:grayscale(.35)}
+.pltt .tt{filter:drop-shadow(0 1px 0 #14121f) drop-shadow(0 -1px 0 #14121f) drop-shadow(1px 0 0 #14121f) drop-shadow(-1px 0 0 #14121f)}
 </style>
 
-<script src="js/config.js?v=27"></script>
+<script src="js/config.js?v=29"></script>
 <script>if(window.KF_CONFIG&&window.KF_CONFIG.firebase)document.write('<script src="vendor/firebase-app-compat.js"><\/script><script src="vendor/firebase-auth-compat.js"><\/script><script src="vendor/firebase-database-compat.js"><\/script>')</script>
-<script src="js/fruiticons.js?v=27"></script>
-<script src="js/extras.js?v=27"></script><script src="js/titles.js?v=27"></script><script src="js/scenes.js?v=27"></script>
-<script src="js/net.js?v=27"></script>
-<script src="js/game.js?v=27"></script>
+<script src="js/fruiticons.js?v=29"></script>
+<script src="js/extras.js?v=29"></script><script src="js/titles.js?v=29"></script><script src="js/scenes.js?v=29"></script>
+<script src="js/net.js?v=29"></script>
+<script src="js/game.js?v=29"></script>
 </body>
 </html>
