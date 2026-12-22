@@ -1,7 +1,7 @@
 (() => {
 const CFG = window.KF_CONFIG || {};
 const DOMAIN = "kfruit.game";
-const DEF_GLOBAL = {ann:null,poll:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"2.0",text:"Pets, a crew that fights for you, rebirths, endless raids, fruit awakening, the Fruit Index, awards with titles, and combos!"}};
+const DEF_GLOBAL = {ann:null,poll:null,boost:{x:1,until:0},party:0,timer:0,sound:null,update:{ver:"3.0",text:"300 rarities with moving colors, a different look for every island, titles, damage up to 1 billion, and you stay on the boss after you win!"}};
 const clean = n => String(n || "").trim().toLowerCase();
 const validName = n => /^[a-z0-9_]{3,16}$/.test(n);
 const validPin = p => /^\d{4}$/.test(p);
@@ -73,7 +73,7 @@ function FireNet() {
     const [p, r, b] = await Promise.all(["players", "roles", "bans"].map(k => db.ref(k).get()));
     const pins = N.me.role === "owner" ? (await db.ref("pins").get()).val() || {} : {};
     const P = p.val() || {}, R = r.val() || {}, B = b.val() || {};
-    return Object.entries(P).map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, role: R[uid] || "player", banned: !!B[uid], pin: pins[uid] ? pins[uid].pin : null }));
+    return Object.entries(P).map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, at: v.at || 0, kills: v.kills || 0, rb: v.rb || 0, title: v.title || null, role: R[uid] || "player", banned: !!B[uid], pin: pins[uid] ? pins[uid].pin : null }));
   };
   N.setRole = (uid, role) => db.ref("roles/" + uid).set(role || null);
   N.setBan = (uid, on) => db.ref("bans/" + uid).set(on ? { by: N.me.name, at: TS } : null);
@@ -87,7 +87,8 @@ function FireNet() {
     const ref = db.ref("codes/" + c), keep = () => {};
     ref.on("value", keep);
     try {
-      if (!(await ref.get()).exists()) return { msg: "Invalid or expired code" };
+      const cur = (await ref.get()).val();
+      if (!cur || (cur.exp && cur.exp < N.serverNow())) return { msg: "Invalid or expired code" };
       let got = null;
       const r = await ref.transaction(v => {
         if (!v) return;
@@ -103,6 +104,9 @@ function FireNet() {
   N.setGlobal = (k, v) => db.ref("global/" + k).set(v);
   N.resetAll = async t => { await db.ref("players").remove(); await db.ref("global/reset").set(t); };
   N.gift = (uid, g) => db.ref("gifts/" + uid).push(g);
+  // the gift wipes their save the next time they play; only the player can delete their own save
+  N.removePlayer = async uid => { await db.ref("gifts/" + uid).push({ type: "removed" }); await db.ref("roles/" + uid).remove(); await db.ref("players/" + uid).remove(); };
+  N.wipe = () => Promise.all([db.ref("saves/" + N.me.uid).remove(), db.ref("players/" + N.me.uid).remove()]);
   N.vote = (id, i) => db.ref("votes/" + id + "/" + N.me.uid).set(i);
   N.onVotes = (id, cb) => { const ref = db.ref("votes/" + id), f = s => cb(s.val() || {}); ref.on("value", f, () => cb({})); return () => ref.off("value", f); };
   return N;
@@ -115,7 +119,7 @@ function LocalNet() {
   if (!D) {
     D = { players: {}, roles: {}, bans: {}, pins: {}, codes: {}, redeemed: {}, global: {} };
     [["player_one",58],["fruitfan22",230],["blade_master",870]].forEach(([n, l], i) => {
-      const u = "sample" + i; D.players[u] = { name: n, lvl: l }; D.pins[u] = { name: n, pin: String(1000 + Math.floor(Math.random() * 9000)) };
+      const u = "sample" + i; D.players[u] = { name: n, lvl: l, at: i ? Date.now() - i * 9e6 : Date.now(), kills: l * 12 }; D.pins[u] = { name: n, pin: String(1000 + Math.floor(Math.random() * 9000)) };
     });
   }
   const put = () => { try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) {} };
@@ -131,7 +135,7 @@ function LocalNet() {
   N.loadSave = async () => { try { return JSON.parse(localStorage.getItem("kfruit")); } catch (e) { return null; } };
   N.save = S => { try { localStorage.setItem("kfruit", JSON.stringify(S)); } catch (e) {} D.players.local = { name: "you", lvl: S.lvl, rb: S.rb || 0, title: S.title || null }; put(); };
   N.leaderboard = async () => Object.entries(D.players).filter(([u]) => !D.bans[u]).map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, rb: v.rb || 0, title: v.title || null }));
-  N.players = async () => Object.entries(D.players).filter(([u]) => u !== "local").map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, role: D.roles[uid] || "player", banned: !!D.bans[uid], pin: N.me.role === "owner" && D.pins[uid] ? D.pins[uid].pin : null }));
+  N.players = async () => Object.entries(D.players).filter(([u]) => u !== "local").map(([uid, v]) => ({ uid, name: v.name, lvl: v.lvl, at: v.at || 0, kills: v.kills || 0, rb: v.rb || 0, title: v.title || null, role: D.roles[uid] || "player", banned: !!D.bans[uid], pin: N.me.role === "owner" && D.pins[uid] ? D.pins[uid].pin : null }));
   N.setRole = async (u, r) => { if (r) D.roles[u] = r; else delete D.roles[u]; put(); };
   N.setBan = async (u, on) => { if (on) D.bans[u] = 1; else delete D.bans[u]; put(); };
   N.codes = async () => D.codes;
@@ -140,13 +144,15 @@ function LocalNet() {
   N.redeem = async c => {
     if (D.redeemed[c]) return { msg: "You already used this code!" };
     const v = D.codes[c];
-    if (!v || !(v.left > 0)) return { msg: "Invalid or expired code" };
+    if (!v || !(v.left > 0) || (v.exp && v.exp < Date.now())) return { msg: "Invalid or expired code" };
     v.left--; D.redeemed[c] = 1; put();
     return { reward: v };
   };
-  N.setGlobal = async (k, v) => { D.global[k] = v; put(); pubG(); };
+  N.setGlobal = async (k, v) => { const [a, b] = k.split("/"); if (b) { D.global[a] = Object.assign({}, D.global[a]); if (v === null) delete D.global[a][b]; else D.global[a][b] = v; } else D.global[k] = v; put(); pubG(); };
   N.resetAll = async t => { Object.keys(D.players).filter(u => !u.startsWith("sample")).forEach(u => delete D.players[u]); D.redeemed = {}; D.global.reset = t; put(); pubG(); };
   N.gift = async (u, g) => { if (u === "local") N.ev.gift.emit(g); };
+  N.removePlayer = async u => { delete D.players[u]; delete D.roles[u]; put(); };
+  N.wipe = async () => localStorage.removeItem("kfruit");
   const voteCbs = {};
   N.vote = async (id, i) => {
     D.votes = D.votes || {};

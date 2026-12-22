@@ -33,3 +33,7 @@ the first time they log in. Make both accounts right away, before anyone else ca
 
 With `firebase: null` in `js/config.js` the game runs on one device only, and the admin panel unlocks
 with the code in `offlineOwnerCode`.
+
+## Title fonts
+
+The title fonts in `fonts/title-*.woff2` come from Fontsource. Each font's licence is in `fonts/LICENSE-*.txt`.
