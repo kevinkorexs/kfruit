@@ -48,7 +48,7 @@ input,select{font:16px "Courier Prime",monospace;color:#fff;background:#1c120a;b
 .linkb{min-height:32px;padding:0 8px;background:none;border:0;color:var(--gold1);text-decoration:underline;-webkit-text-stroke:0;font-size:15px}
 .title .msg{color:#ff9a8a}
 .banned{z-index:40;background:linear-gradient(#5a0d0d,#1a0505)}
-.fight{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(100%,700px)}
+.fight{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(100%,700px,calc(var(--fh)*2.15))}
 .banner{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(calc(100% - 20px),760px)}
 .isle{width:min(92%,640px)!important}
 @media(min-width:900px){.hud{padding-bottom:14px}.banner .n{font-size:36px}.tg{min-height:48px;font-size:14px}.tg small{font-size:12px}.win{width:min(100%,640px)}}
@@ -273,6 +273,7 @@ button.enemy:active:not([disabled]){transform:none}
   </div>
   <button class="menu ib" data-open="stats" aria-label="Stats and log"><span data-ic="menu|#fff4d6"></span></button>
  </div>
+ <aside class="side sl" id="sideQ" aria-label="Quests"></aside><aside class="side sr" id="sideL" aria-label="Log"></aside>
  <div class="hot" id="hot"></div>
  <div class="keys">Space = attack · 2 = fruit ability · 3-9 = swap fruit · Esc = close</div>
 </div>
@@ -438,13 +439,22 @@ input,select{background:#fff8e6;color:#3b2210;border:3px solid var(--rim)}
 @keyframes eggshake{15%,45%,75%{transform:rotate(-12deg)}30%,60%,90%{transform:rotate(12deg);opacity:1}100%{transform:scale(1.25);opacity:0}}
 @keyframes petpop{from{transform:scale(.2);opacity:0}}
 @keyframes fadein{from{opacity:0}}
+.hud{position:relative;background:linear-gradient(rgba(20,9,2,.35),rgba(20,9,2,.7)),repeating-linear-gradient(0deg,#6b3f1c 0 44px,#4a2a10 44px 47px);border-top:5px solid var(--rim);box-shadow:inset 0 4px 0 #c07a2a}
+.side{display:none}
+@media(min-width:1080px){.side{position:absolute;top:92px;bottom:14px;width:min(calc(50% - 300px),560px);display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:10px 14px;background:linear-gradient(#f7e6b8,#e9cf8e);color:#3b2210;border:4px solid var(--rim);border-radius:10px;box-shadow:inset 0 0 0 2px #fff3d2,0 0 0 2px var(--gold2)}
+.side.sl{left:18px}.side.sr{right:18px}
+.side h3{margin:0;font-size:19px;color:var(--gold1);-webkit-text-stroke:3px var(--rim)}
+.side p{margin:0;font-size:14px;color:#6b4526;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.side p:nth-of-type(1){color:#3b2210;font-weight:700}
+.sq{display:flex;align-items:center;gap:12px;font-size:14px}.sq>div{flex:1}.sq b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sq>span{flex:none;font-weight:700}
+.sq .qbar{margin:3px 0 0}.sq button{min-height:34px;font-size:14px;margin:3px}}
 </style>
 
-<script src="js/config.js?v=20"></script>
+<script src="js/config.js?v=21"></script>
 <script>if(window.KF_CONFIG&&window.KF_CONFIG.firebase)document.write('<script src="vendor/firebase-app-compat.js"><\/script><script src="vendor/firebase-auth-compat.js"><\/script><script src="vendor/firebase-database-compat.js"><\/script>')</script>
-<script src="js/fruiticons.js?v=20"></script>
-<script src="js/extras.js?v=20"></script>
-<script src="js/net.js?v=20"></script>
-<script src="js/game.js?v=20"></script>
+<script src="js/fruiticons.js?v=21"></script>
+<script src="js/extras.js?v=21"></script>
+<script src="js/net.js?v=21"></script>
+<script src="js/game.js?v=21"></script>
 </body>
 </html>

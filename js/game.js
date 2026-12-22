@@ -163,6 +163,12 @@ function liveWin(){if(!openWin||pressing||rbAsk||!LIVE_WINS.includes(openWin)||(
 setInterval(liveWin,1000);
 function badges(){if(!started)return;const claim=S.daily.last!==today()||S.quests.some(q=>q.p>=q.n),aw=achReady().length>0,rb=S.lvl>=rbNeed();for(const[k,v]of[["quests",claim],["awards",aw],["rebirth",rb],["more",aw||rb]]){const b=document.querySelector(`.icons [data-open="${k}"]`);if(b)b.classList.toggle("dot",!!v)}}
 setInterval(badges,1000);
+const wide=matchMedia("(min-width:1080px)"),sideHtml={};
+function setSide(id,h){if(sideHtml[id]!==h){sideHtml[id]=h;$(id).innerHTML=h}}
+function drawSides(){if(!started||!wide.matches||pressing)return;
+ setSide("sideQ",`<h3 class="o">Quests</h3>`+S.quests.map(q=>{const done=q.p>=q.n;return `<div class="sq"><div><b>${esc(q.txt)}</b><div class="qbar"><i style="width:${q.p/q.n*100}%"></i></div></div>${done?`<button class="b2" data-qc="${q.id}">Claim</button>`:`<span>${q.p}/${q.n}</span>`}</div>`}).join(""));
+ setSide("sideL",`<h3 class="o">Captain's Log</h3>`+(logs.slice(0,8).map(l=>`<p>${esc(l)}</p>`).join("")||"<p>Your story starts here. Go hit something!</p>"))}
+setInterval(drawSides,300);
 function extraClick(d){const a=d.act;
  if(d.ft){fruitTab=d.ft;renderWin();return true}
  if(a==="raidquit"){endRaid();return true}
