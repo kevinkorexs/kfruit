@@ -257,6 +257,12 @@ function drawHot(){const sw=byId(S.sword),f=S.fruit&&fruitOf(S.fruit),others=[..
  for(let i=0;i<7;i++){const o=others[i];h+=o?`<button class="slot" data-fr="${o}" aria-label="Eat ${fruitOf(o).n}"><span class="k">${i+3}</span>${fruitSvg(fruitOf(o),"")}</button>`:`<div class="slot"><span class="k">${i+3}</span></div>`}
  $("hot").innerHTML=h}
 
+const ANN_MS=10000, CHECK=`<svg class="vchk" viewBox="0 0 40 40" role="img" aria-label="Verified"><rect x="4" y="4" width="32" height="32" rx="3" fill="#0a6cff" transform="rotate(8 20 20)"/><path d="M12 20.5 L18 26.5 L29 14.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+let annAt=0;
+function drawAnn(){const el=$("ann"),n=G.ann,age=n?snow()-n.at:Infinity,on=age<ANN_MS;
+ if(!on){if(!el.hidden)el.hidden=true;annAt=0;return}
+ if(annAt!==n.at){annAt=n.at;el.innerHTML=`<p><b class="who">${esc(n.by||"KFruit")}</b>${CHECK}<span>: ${esc(n.t)}</span></p>`;el.hidden=false;el.classList.remove("out")}
+ el.classList.toggle("out",age>ANN_MS-400)}
 function draw(){const T=isl(),Wd=WORLDS[T.w];
  $("seeds").textContent="$"+fmt(S.seeds);$("pearls").textContent=S.pearls;$("lvl").textContent=S.lvl;
  $("xpt").textContent=`Exp ${fmt(S.xp)}/${fmt(xpNeed())}`;$("xpb").style.width=Math.min(100,S.xp/xpNeed()*100)+"%";
@@ -268,7 +274,7 @@ function draw(){const T=isl(),Wd=WORLDS[T.w];
  const cb=$("combo"),on=combo.n>=5&&now()-combo.at<1600;cb.hidden=!on;if(on)cb.innerHTML=`${combo.n}<small>COMBO +${Math.round((comboMult()-1)*100)}%</small>`;
  $("rbTag").hidden=!S.rb;$("rbTag").textContent=`REBIRTH ${S.rb}`;
  const bo=G.boost,bt2=$("boostTag");bt2.hidden=!(bo.until>snow());if(!bt2.hidden){const q=Math.ceil((bo.until-snow())/1000);bt2.textContent=`x${bo.x} BOOST ${Math.floor(q/60)}:${String(q%60).padStart(2,"0")}`}
- drawPoll();$("ktTag").hidden=!S.kt;const an=$("ann"),sa=G.ann&&snow()-G.ann.at<10000;an.hidden=!sa;if(sa)an.textContent=G.ann.t;
+ drawPoll();$("ktTag").hidden=!S.kt;drawAnn();
  $("arena").classList.toggle("party",G.party>snow());const tm=$("timer"),tl=G.timer-snow();tm.hidden=!(G.timer&&tl>0);if(!tm.hidden)tm.textContent=Math.ceil(tl/1000);
  if(S.lvl>=MAXL){$("xpt").textContent="MAX LEVEL";$("xpb").style.width="100%"}
  const f=S.fruit&&fruitOf(S.fruit),a=$("abil");if(f&&a){const left=Math.max(0,S.cdUntil-now());$("abilcd").style.height=(left/(f.cd*1000)*100)+"%";a.disabled=left>0}}

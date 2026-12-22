@@ -448,13 +448,20 @@ input,select{background:#fff8e6;color:#3b2210;border:3px solid var(--rim)}
 .side p:nth-of-type(1){color:#3b2210;font-weight:700}
 .sq{display:flex;align-items:center;gap:12px;font-size:14px}.sq>div{flex:1}.sq b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sq>span{flex:none;font-weight:700}
 .sq .qbar{margin:3px 0 0}.sq button{min-height:34px;font-size:14px;margin:3px}}
+.ann{left:0;right:0;top:34%;width:auto;transform:none;padding:12px 16px;border:0;border-radius:0;box-shadow:none;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(45,28,14,.72) 14%,rgba(45,28,14,.72) 86%,transparent);animation:annin .35s ease-out;transition:opacity .4s}
+.ann.out{opacity:0}
+.ann p{margin:0 auto;max-width:1100px;font-size:clamp(19px,3.4cqw,40px);line-height:1.25;color:#fff;text-align:center;overflow-wrap:anywhere}
+.ann .who{color:#ff3347}
+.vchk{width:1.15em;height:1.15em;margin:0 .05em 0 .35em;vertical-align:-.22em}
+@keyframes annin{from{opacity:0;transform:translateX(-40px)}}
+.ann:not([hidden])~.toast{top:62%}
 </style>
 
-<script src="js/config.js?v=22"></script>
+<script src="js/config.js?v=23"></script>
 <script>if(window.KF_CONFIG&&window.KF_CONFIG.firebase)document.write('<script src="vendor/firebase-app-compat.js"><\/script><script src="vendor/firebase-auth-compat.js"><\/script><script src="vendor/firebase-database-compat.js"><\/script>')</script>
-<script src="js/fruiticons.js?v=22"></script>
-<script src="js/extras.js?v=22"></script>
-<script src="js/net.js?v=22"></script>
-<script src="js/game.js?v=22"></script>
+<script src="js/fruiticons.js?v=23"></script>
+<script src="js/extras.js?v=23"></script>
+<script src="js/net.js?v=23"></script>
+<script src="js/game.js?v=23"></script>
 </body>
 </html>
